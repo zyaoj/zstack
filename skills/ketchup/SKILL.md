@@ -21,8 +21,8 @@ Draw each table and picture with the [visualize](../visualize/SKILL.md) skill. R
 Use plain words and short sentences. Name each PR or agent the way the user would, and link it.
 
 1. Open with one sentence that says what waits on the user, or that nothing does. If nothing happened and nothing waits, say so and stop.
-2. Give a table with one row for each thing the user asked for: what they asked, what came of it, and its state. The state is done, running, failed, or not checked. Never mark a row done while it waits on the user.
+2. Give a table with one row for each thing the user asked for: what they asked, what came of it, and its state. The state is done, running, waits on you, failed, or not checked. Never mark a row done while it waits on the user.
 3. Add a picture only when it shows more than the table, such as how PRs depend on each other, how many tasks got through each stage, or how a fix changes a flow. Never repeat the table as a picture.
-4. List each call. Give the call, your pick, the evidence for the pick, and the risk, even when the risk is low. When items share a call, give the call and pick once, then one line per item, riskiest first. Write "unknown" for a fact you lack.
+4. List each call. Give the call, your pick, the evidence for the pick, and the risk, even when the risk is low. When items share a call, give the call and pick once, then one line per item, riskiest first. When the items must happen in an order, list them in that order. Write "unknown" for a fact you lack. If you have no basis for a pick, say so and do not guess.
 
 Never drop a call, or give a count in place of the list, to make the reply shorter.
