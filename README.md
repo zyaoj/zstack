@@ -35,8 +35,6 @@ codex plugin add zstack@zyaoj
 
 ## Use
 
-### restate
-
 Start a new session. Type the skill name and a task.
 
 | Tool | Type |
@@ -46,18 +44,6 @@ Start a new session. Type the skill name and a task.
 | Codex | `$zstack:restate add a dark mode toggle to my blog` |
 
 The agent gives the goal and the smallest change. It does not change files.
-
-### catchup
-
-In a chat that has many agent reports, type the skill name.
-
-| Tool | Type |
-| --- | --- |
-| Cursor | `/catchup` |
-| Claude Code | `/zstack:catchup` |
-| Codex | `$zstack:catchup` |
-
-The agent tells you what changed after your last message. Then it lists each decision that waits on you. It does not change files.
 
 ## Update
 

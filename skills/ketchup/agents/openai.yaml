@@ -1,5 +1,5 @@
 interface:
-  display_name: "Catchup"
+  display_name: "Ketchup"
   short_description: "Catch up on this chat and list the calls waiting on you"
 policy:
   allow_implicit_invocation: false
