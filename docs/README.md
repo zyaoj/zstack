@@ -11,7 +11,7 @@ The prompts below use Cursor syntax. See the [README](../README.md#use) for Clau
 Before the agent edits your blog, check that it understands the task.
 
 ```text
-/capiche add a dark mode toggle to my blog
+/restate add a dark mode toggle to my blog
 ```
 
 The agent says the goal in its own words and names the smallest change. It does not edit files or run commands.
