@@ -17,7 +17,7 @@ gh repo clone zyaoj/zstack ~/.cursor/plugins/local/zstack
 
 1. Open the command palette.
 2. Run **Developer: Reload Window**.
-3. If `restate` is not in the `/` menu, close Cursor and start it again.
+3. If `capiche` is not in the `/` menu, close Cursor and start it again.
 
 ### Claude Code
 
@@ -39,9 +39,9 @@ Start a new session. Type the skill name and a task.
 
 | Tool | Type |
 | --- | --- |
-| Cursor | `/restate add a dark mode toggle to my blog` |
-| Claude Code | `/zstack:restate add a dark mode toggle to my blog` |
-| Codex | `$zstack:restate add a dark mode toggle to my blog` |
+| Cursor | `/capiche add a dark mode toggle to my blog` |
+| Claude Code | `/zstack:capiche add a dark mode toggle to my blog` |
+| Codex | `$zstack:capiche add a dark mode toggle to my blog` |
 
 The agent gives the goal and the smallest change. It does not change files.
 
