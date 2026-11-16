@@ -79,6 +79,7 @@ class CheckTest(unittest.TestCase):
         shutil.copytree(self.root / "skills" / self.skill, self.root / "skills/added-skill")
         self.sub(self.skill_md("added-skill"), rf"^name: {re.escape(self.skill)}$", "name: added-skill")
         shutil.copy(self.root / self.page(), self.root / self.page("added-skill"))
+        self.sub(self.page("added-skill"), r"^## Builds on\n[\s\S]*", "## Builds on\n\nNone.\n")
         self.sub("docs/README.md", r"^## Skill graph", "- [added-skill](skills/added-skill.md)\n\n## Skill graph")
         self.sub("docs/README.md", r"^(graph|flowchart) (\w+)$", r"\g<0>\n  added-skill")
         self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
@@ -221,7 +222,11 @@ class CheckTest(unittest.TestCase):
         self.assert_fails("docs stay linked", "link contribut.md goes to a file that does not exist")
 
     def test_graph_misses_skill(self):
-        self.sub("docs/README.md", rf"^\s*{re.escape(self.skill)}\s*$\n", "")
+        path = self.root / "docs/README.md"
+        node = re.compile(rf"(?<![\w-]){re.escape(self.skill)}(?![\w-])")
+        kept = [line for line in path.read_text().splitlines(keepends=True) if not (line.startswith("  ") and node.search(line))]
+        self.assertNotEqual("".join(kept), path.read_text(), "fixture expects the skill in the graph")
+        path.write_text("".join(kept))
         self.assert_fails("docs stay linked", f"skill graph has no node for {self.skill}")
 
     def test_graph_names_unknown_skill(self):
@@ -230,7 +235,7 @@ class CheckTest(unittest.TestCase):
 
     def test_builds_on_disagrees_with_graph(self):
         self.sub(self.page(), r"^## Builds on\s*\n\s*\n.*$", f"## Builds on\n\n- [{self.skill}]({self.skill}.md)")
-        self.assert_fails("docs stay linked", "but the skill graph has arrows from []")
+        self.assert_fails("docs stay linked", f"{self.page()}: Builds on lists")
 
 
 if __name__ == "__main__":

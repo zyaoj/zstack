@@ -21,6 +21,7 @@ Make sure that the agent understands the goal before it changes code.
 2. Read the restatement. Correct it if it is wrong.
 3. Tell the agent to start the work.
 4. To see the result as a table or a diagram, type `napkin`.
+5. When you come back to a long chat, type `ketchup`.
 
 ## Skills
 
@@ -28,6 +29,7 @@ Make sure that the agent understands the goal before it changes code.
 | --- | --- | --- |
 | [restate](skills/restate.md) | Restate the goal and the smallest change | You |
 | [napkin](skills/napkin.md) | Show a result as a table or a diagram | You |
+| [ketchup](skills/ketchup.md) | Catch up on a chat and list the calls that wait on you | You |
 
 ## Skill graph
 
@@ -36,7 +38,7 @@ An arrow goes from a skill to a skill that builds on it. Each skill page lists t
 ```mermaid
 graph LR
   restate
-  napkin
+  napkin --> ketchup
 ```
 
 Next: [Update and remove zstack](manage.md).
