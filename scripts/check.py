@@ -264,21 +264,28 @@ def plugin_selector(root):
     return f"{claude.get('name', 'zstack')}@{market.get('name', 'zyaoj')}"
 
 
+def markdown_files(root):
+    readme = [root / "README.md"] if (root / "README.md").is_file() else []
+    return readme + sorted((root / "docs").rglob("*.md"))
+
+
 def check_readme_install(root):
     readme = root / "README.md"
     if not readme.is_file():
         return ["missing README.md"]
     errors = []
     text = readme.read_text()
-    for command in code_commands(text):
-        words = shell_words(command)
-        if "ln" in words and "-s" in words:
-            errors.append(f"README.md: `{command}` makes a symlink; Cursor does not load a symlinked plugin")
-        if words[:3] == ["gh", "repo", "clone"] or words[:2] == ["git", "clone"]:
-            if words[-1] != INSTALL_PATH:
-                errors.append(f"README.md: `{command}` clones to {words[-1]}, not {INSTALL_PATH}")
-        if words[1:4] == ["plugin", "marketplace", "add"] and words[-1] != INSTALL_PATH:
-            errors.append(f"README.md: `{command}` adds {words[-1]}, not {INSTALL_PATH}")
+    for page in markdown_files(root):
+        rel = page.relative_to(root)
+        for command in code_commands(page.read_text()):
+            words = shell_words(command)
+            if "ln" in words and "-s" in words:
+                errors.append(f"{rel}: `{command}` makes a symlink; Cursor does not load a symlinked plugin")
+            if words[:3] == ["gh", "repo", "clone"] or words[:2] == ["git", "clone"]:
+                if words[-1] != INSTALL_PATH:
+                    errors.append(f"{rel}: `{command}` clones to {words[-1]}, not {INSTALL_PATH}")
+            if words[1:4] == ["plugin", "marketplace", "add"] and words[-1] != INSTALL_PATH:
+                errors.append(f"{rel}: `{command}` adds {words[-1]}, not {INSTALL_PATH}")
     selector = plugin_selector(root)
     required = {
         "clone into the Cursor plugin folder": lambda w: (w[:3] == ["gh", "repo", "clone"] or w[:2] == ["git", "clone"]) and w[-1] == INSTALL_PATH,
@@ -294,6 +301,82 @@ def check_readme_install(root):
     return errors
 
 
+LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+
+
+def section(markdown, heading):
+    match = re.search(rf"^## {re.escape(heading)}[ \t]*$(.*?)(?=^## |\Z)", markdown, re.S | re.M)
+    return match.group(1) if match else None
+
+
+def local_links(page):
+    text = re.sub(r"```.*?```", "", page.read_text(), flags=re.S)
+    targets = [t for t in LINK.findall(text) if not t.startswith("#") and not re.match(r"^[a-z][a-z0-9+.-]*:", t)]
+    return {target: (page.parent / target.split("#", 1)[0]).resolve() for target in targets}
+
+
+def skill_graph(home_text):
+    graph = section(home_text, "Skill graph")
+    match = re.search(r"```mermaid\n(.*?)```", graph or "", re.S)
+    if not match:
+        return None
+    nodes, edges = set(), set()
+    for line in match.group(1).splitlines():
+        line = line.strip()
+        if not line or line.startswith("%%") or re.match(r"^(graph|flowchart)\b", line):
+            continue
+        names = [re.match(r"\s*([A-Za-z0-9_-]+)", part).group(1) for part in line.split("-->")]
+        nodes.update(names)
+        edges.update(zip(names, names[1:]))
+    return nodes, edges
+
+
+def check_docs_linked(root):
+    docs, home = root / "docs", root / "docs" / "README.md"
+    if not home.is_file():
+        return ["missing docs/README.md"]
+    errors = []
+    skills = {p.name for p in (root / "skills").iterdir() if p.is_dir()} if (root / "skills").is_dir() else set()
+    pages = {p.stem for p in (docs / "skills").glob("*.md")}
+    errors += [f"skills/{name}: no page at docs/skills/{name}.md" for name in sorted(skills - pages)]
+    errors += [f"docs/skills/{name}.md: no skill at skills/{name}/" for name in sorted(pages - skills)]
+
+    links = {}
+    for page in markdown_files(root):
+        links[page] = local_links(page)
+        for target, path in links[page].items():
+            if not path.exists():
+                errors.append(f"{page.relative_to(root)}: link {target} goes to a file that does not exist")
+    readme = root / "README.md"
+    if readme in links and home.resolve() not in links[readme].values():
+        errors.append("README.md: no link to docs/README.md")
+    if readme.resolve() not in links[home].values():
+        errors.append("docs/README.md: no link back to README.md")
+    for page in links:
+        if page.parent != root and page != home and home.resolve() not in links[page].values():
+            errors.append(f"{page.relative_to(root)}: no link back to docs/README.md")
+    for name in sorted(skills & pages):
+        if (docs / "skills" / f"{name}.md").resolve() not in links[home].values():
+            errors.append(f"docs/README.md: no link to docs/skills/{name}.md")
+
+    graph = skill_graph(home.read_text())
+    if graph is None:
+        return errors + ["docs/README.md: no mermaid block under ## Skill graph"]
+    nodes, edges = graph
+    errors += [f"docs/README.md: skill graph has no node for {name}" for name in sorted(skills - nodes)]
+    errors += [f"docs/README.md: skill graph node {name} is not a skill" for name in sorted(nodes - skills)]
+    for name in sorted(skills & pages):
+        builds_on = section((docs / "skills" / f"{name}.md").read_text(), "Builds on")
+        if builds_on is None:
+            errors.append(f"docs/skills/{name}.md: no ## Builds on section")
+            continue
+        listed = {Path(target).stem for target in LINK.findall(builds_on)}
+        expected = {source for source, target in edges if target == name}
+        if listed != expected:
+            errors.append(f"docs/skills/{name}.md: Builds on lists {sorted(listed)}, but the skill graph has arrows from {sorted(expected)}")
+    return errors
+
+
 CHECKS = {
     "Cursor manifest matches the Cursor plugin schema": check_cursor_manifest,
     "Cursor and Claude Code manifests agree": check_manifests_agree,
@@ -302,6 +385,7 @@ CHECKS = {
     "user-invoked setting agrees across tools": check_invocation_agrees,
     "no symlinks in the repo": check_no_symlinks,
     "README installs every tool from one path": check_readme_install,
+    "docs stay linked": check_docs_linked,
 }
 
 

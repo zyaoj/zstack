@@ -61,6 +61,15 @@ class CheckTest(unittest.TestCase):
     def rename_skill(self, old, new):
         (self.root / "skills" / old).rename(self.root / "skills" / new)
         self.sub(self.skill_md(new), rf"^name: {re.escape(old)}$", f"name: {new}")
+        self.rename_docs(old, new)
+
+    def rename_docs(self, old, new):
+        (self.root / "docs/skills" / f"{old}.md").rename(self.root / "docs/skills" / f"{new}.md")
+        for page in (self.root / "docs").rglob("*.md"):
+            page.write_text(re.sub(rf"(?<![\w-]){re.escape(old)}(?![\w-])", new, page.read_text()))
+
+    def page(self, skill=None):
+        return f"docs/skills/{skill or self.skill}.md"
 
     def test_renamed_skill_passes(self):
         self.rename_skill(self.skill, "renamed-skill")
@@ -69,6 +78,9 @@ class CheckTest(unittest.TestCase):
     def test_added_skill_passes(self):
         shutil.copytree(self.root / "skills" / self.skill, self.root / "skills/added-skill")
         self.sub(self.skill_md("added-skill"), rf"^name: {re.escape(self.skill)}$", "name: added-skill")
+        shutil.copy(self.root / self.page(), self.root / self.page("added-skill"))
+        self.sub("docs/README.md", r"^## Skill graph", "- [added-skill](skills/added-skill.md)\n\n## Skill graph")
+        self.sub("docs/README.md", r"^(graph|flowchart) (\w+)$", r"\g<0>\n  added-skill")
         self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
 
     def test_cursor_name_not_kebab_case(self):
@@ -95,6 +107,7 @@ class CheckTest(unittest.TestCase):
 
     def test_skill_folder_renamed(self):
         (self.root / "skills" / self.skill).rename(self.root / "skills" / f"{self.skill}-renamed")
+        self.rename_docs(self.skill, f"{self.skill}-renamed")
         self.assert_fails("skills have a name and a description", "does not match the folder")
 
     def test_skill_missing_description(self):
@@ -144,10 +157,8 @@ class CheckTest(unittest.TestCase):
         self.assert_fails("README installs every tool from one path", "no Claude Code `claude plugin install zstack@zyaoj`")
 
     def test_readme_missing_codex_plugin_add_in_install(self):
-        path = self.root / "README.md"
-        text = path.read_text()
-        self.assertGreater(text.count("codex plugin add zstack@zyaoj\n"), 1, "fixture expects the command in Install and in Update")
-        path.write_text(text.replace("codex plugin add zstack@zyaoj\n", "", 1))
+        self.assertIn("codex plugin add zstack@zyaoj", (self.root / "docs/manage.md").read_text(), "fixture expects the command outside Install too")
+        self.replace("README.md", "codex plugin add zstack@zyaoj\n", "")
         self.assert_fails("README installs every tool from one path", "no Codex `codex plugin add zstack@zyaoj`")
 
     def test_codex_policy_deleted(self):
@@ -177,6 +188,48 @@ class CheckTest(unittest.TestCase):
     def test_readme_missing_claude_install(self):
         self.replace("README.md", "claude plugin marketplace add ~/.cursor/plugins/local/zstack\n", "")
         self.assert_fails("README installs every tool from one path", "no Claude Code marketplace add")
+
+    def test_docs_ln_s(self):
+        self.replace("docs/manage.md", "git -C ~/.cursor/plugins/local/zstack pull", "git -C ~/.cursor/plugins/local/zstack pull\n\tln -s ~/code/zstack ~/.cursor/plugins/local/zstack")
+        self.assert_fails("README installs every tool from one path", "docs/manage.md: `ln -s")
+
+    def test_skill_without_page(self):
+        (self.root / self.page()).unlink()
+        self.replace("docs/contribute.md", f"(skills/{self.skill}.md)", "(README.md)")
+        self.sub("docs/README.md", rf"^.*\(skills/{re.escape(self.skill)}\.md\).*\n", "")
+        self.assert_fails("docs stay linked", f"skills/{self.skill}: no page at docs/skills/{self.skill}.md")
+
+    def test_page_without_skill(self):
+        (self.root / self.page("ghost")).write_text("# ghost\n\n[zstack docs](../README.md)\n\n## Builds on\n\nNone.\n")
+        self.assert_fails("docs stay linked", "docs/skills/ghost.md: no skill at skills/ghost/")
+
+    def test_home_misses_skill_page(self):
+        self.sub("docs/README.md", rf"^\|.*\(skills/{re.escape(self.skill)}\.md\).*\n", "")
+        self.assert_fails("docs stay linked", f"docs/README.md: no link to docs/skills/{self.skill}.md")
+
+    def test_page_misses_backlink(self):
+        self.replace(self.page(), "[zstack docs](../README.md)\n", "")
+        self.assert_fails("docs stay linked", f"{self.page()}: no link back to docs/README.md")
+
+    def test_readme_misses_docs_link(self):
+        self.sub("README.md", r"\[([^\]]*)\]\(docs/README\.md\)", r"\1")
+        self.assert_fails("docs stay linked", "README.md: no link to docs/README.md")
+
+    def test_broken_link(self):
+        self.replace("docs/manage.md", "Next: [Add to zstack](contribute.md).", "Next: [Add to zstack](contribut.md).")
+        self.assert_fails("docs stay linked", "link contribut.md goes to a file that does not exist")
+
+    def test_graph_misses_skill(self):
+        self.sub("docs/README.md", rf"^\s*{re.escape(self.skill)}\s*$\n", "")
+        self.assert_fails("docs stay linked", f"skill graph has no node for {self.skill}")
+
+    def test_graph_names_unknown_skill(self):
+        self.sub("docs/README.md", r"^(graph|flowchart) (\w+)$", r"\g<0>\n  ghost")
+        self.assert_fails("docs stay linked", "skill graph node ghost is not a skill")
+
+    def test_builds_on_disagrees_with_graph(self):
+        self.sub(self.page(), r"^## Builds on\s*\n\s*\n.*$", f"## Builds on\n\n- [{self.skill}]({self.skill}.md)")
+        self.assert_fails("docs stay linked", "but the skill graph has arrows from []")
 
 
 if __name__ == "__main__":

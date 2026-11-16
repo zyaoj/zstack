@@ -1,6 +1,6 @@
 # zstack
 
-Agent skills for Cursor, Claude Code, and Codex.
+Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 
 ## Install
 
@@ -33,71 +33,6 @@ codex plugin marketplace add ~/.cursor/plugins/local/zstack
 codex plugin add zstack@zyaoj
 ```
 
-## Use
+## Learn
 
-Start a new session. Type the skill name and a task.
-
-| Tool | Type |
-| --- | --- |
-| Cursor | `/capiche add a dark mode toggle to my blog` |
-| Claude Code | `/zstack:capiche add a dark mode toggle to my blog` |
-| Codex | `$zstack:capiche add a dark mode toggle to my blog` |
-
-The agent gives the goal and the smallest change. It does not change files.
-
-## Update
-
-1. Get the changes.
-
-	```bash
-	git -C ~/.cursor/plugins/local/zstack pull
-	```
-
-2. In Cursor, run **Developer: Reload Window**.
-3. In Claude Code, update the marketplace and the plugin.
-
-	```bash
-	claude plugin marketplace update zyaoj
-	claude plugin update zstack@zyaoj
-	```
-
-4. In Codex, install the plugin again.
-
-	```bash
-	codex plugin add zstack@zyaoj
-	```
-
-## Check
-
-Run the check before you push a change.
-
-```bash
-pip install pyyaml
-python3 scripts/check.py
-```
-
-## Uninstall
-
-> **Warning:** Remove zstack from Claude Code and Codex before you delete the folder. They use the folder as their marketplace.
-
-1. Remove zstack from Claude Code.
-
-	```bash
-	claude plugin uninstall zstack@zyaoj
-	claude plugin marketplace remove zyaoj
-	```
-
-2. Remove zstack from Codex.
-
-	```bash
-	codex plugin remove zstack@zyaoj
-	codex plugin marketplace remove zyaoj
-	```
-
-3. Delete the folder. This also removes zstack from Cursor.
-
-	> **Warning:** This deletes your clone. Push your changes before you delete the folder.
-
-	```bash
-	rm -rf ~/.cursor/plugins/local/zstack
-	```
+Read the [zstack docs](docs/README.md). They show the workflow and each skill.
