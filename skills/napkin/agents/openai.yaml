@@ -1,0 +1,5 @@
+interface:
+  display_name: "Napkin"
+  short_description: "Sketch a result as a table or diagram in your style"
+policy:
+  allow_implicit_invocation: false
