@@ -12,8 +12,8 @@ jobs:
   zstack:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install pyyaml
@@ -23,19 +23,19 @@ jobs:
   claude-code:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - run: npm install -g @anthropic-ai/claude-code
       - run: claude --version
-      - run: claude plugin validate .
+      - run: claude plugin validate . --strict
 
   codex:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - run: npm install -g @openai/codex
@@ -46,4 +46,10 @@ jobs:
       - run: codex plugin marketplace add "$GITHUB_WORKSPACE"
       - run: codex plugin add zstack@zyaoj
       - run: codex plugin list --json | tee plugins.json
-      - run: grep -q '"zstack' plugins.json
+      - name: zstack is installed and enabled
+        run: |
+          python3 -c "import json; p = {x['pluginId']: x for x in json.load(open('plugins.json'))['installed']}['zstack@zyaoj']; assert p['enabled'], p"
+      - name: the installed copy holds restate and its Codex policy
+        run: |
+          ls "$CODEX_HOME"/plugins/cache/zyaoj/zstack/*/skills/restate/SKILL.md
+          ls "$CODEX_HOME"/plugins/cache/zyaoj/zstack/*/skills/restate/agents/openai.yaml
