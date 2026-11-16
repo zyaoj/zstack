@@ -67,6 +67,15 @@ The agent gives the goal and the smallest change. It does not change files.
 	codex plugin add zstack@zyaoj
 	```
 
+## Check
+
+Run the check before you push a change.
+
+```bash
+pip install pyyaml
+python3 scripts/check.py
+```
+
 ## Uninstall
 
 > **Warning:** Remove zstack from Claude Code and Codex before you delete the folder. They use the folder as their marketplace.
