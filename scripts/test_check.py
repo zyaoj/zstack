@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -15,6 +16,23 @@ class CheckTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / "zstack"
         shutil.copytree(REPO, self.root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        self.skill = sorted(p.name for p in (self.root / "skills").iterdir() if p.is_dir())[0]
+        user_only = sorted(p.parent.parent.name for p in (self.root / "skills").glob("*/agents/openai.yaml"))
+        self.user_skill = user_only[0] if user_only else None
+
+    def need_user_skill(self):
+        if self.user_skill is None:
+            self.skipTest("needs a user-invoked skill with agents/openai.yaml")
+        return self.user_skill
+
+    def skill_md(self, skill=None):
+        return f"skills/{skill or self.skill}/SKILL.md"
+
+    def sub(self, rel, pattern, new):
+        path = self.root / rel
+        text, count = re.subn(pattern, new, path.read_text(), count=1, flags=re.M)
+        self.assertEqual(count, 1, f"pattern {pattern!r} not found in {rel}")
+        path.write_text(text)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -40,6 +58,19 @@ class CheckTest(unittest.TestCase):
     def test_repo_passes(self):
         self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
 
+    def rename_skill(self, old, new):
+        (self.root / "skills" / old).rename(self.root / "skills" / new)
+        self.sub(self.skill_md(new), rf"^name: {re.escape(old)}$", f"name: {new}")
+
+    def test_renamed_skill_passes(self):
+        self.rename_skill(self.skill, "renamed-skill")
+        self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
+
+    def test_added_skill_passes(self):
+        shutil.copytree(self.root / "skills" / self.skill, self.root / "skills/added-skill")
+        self.sub(self.skill_md("added-skill"), rf"^name: {re.escape(self.skill)}$", "name: added-skill")
+        self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
+
     def test_cursor_name_not_kebab_case(self):
         self.edit_json(".cursor-plugin/plugin.json", lambda m: m.update(name="ZStack"))
         self.edit_json(".claude-plugin/plugin.json", lambda m: m.update(name="ZStack"))
@@ -63,11 +94,11 @@ class CheckTest(unittest.TestCase):
         self.assert_fails("marketplace.json points at a plugin", "does not match manifest name")
 
     def test_skill_folder_renamed(self):
-        (self.root / "skills/restate").rename(self.root / "skills/restat")
+        (self.root / "skills" / self.skill).rename(self.root / "skills" / f"{self.skill}-renamed")
         self.assert_fails("skills have a name and a description", "does not match the folder")
 
     def test_skill_missing_description(self):
-        self.replace("skills/restate/SKILL.md", "description: Restate the goal in your own words before any work starts.\n", "")
+        self.sub(self.skill_md(), r"^description:.*\n", "")
         self.assert_fails("skills have a name and a description", "description must be a non-empty string")
 
     def test_cursor_manifest_null(self):
@@ -87,25 +118,25 @@ class CheckTest(unittest.TestCase):
         self.assert_fails("marketplace.json points at a plugin", "plugins[0] must be an object")
 
     def test_frontmatter_list(self):
-        path = self.root / "skills/restate/SKILL.md"
+        path = self.root / self.skill_md()
         body = path.read_text().split("---\n", 2)[2]
-        path.write_text("---\n- restate\n---\n" + body)
+        path.write_text(f"---\n- {self.skill}\n---\n" + body)
         self.assert_fails("skills have a name and a description", "must be a YAML mapping, not list")
 
     def test_description_not_string(self):
-        self.replace("skills/restate/SKILL.md", "description: Restate", "description:\n  - Restate")
+        self.sub(self.skill_md(), r"^description: (.*)$", r"description:\n  - \1")
         self.assert_fails("skills have a name and a description", "description must be a non-empty string")
 
     def test_user_only_flag_yes(self):
-        self.replace("skills/restate/SKILL.md", "disable-model-invocation: true", "disable-model-invocation: yes")
+        self.replace(self.skill_md(self.need_user_skill()), "disable-model-invocation: true", "disable-model-invocation: yes")
         self.assert_fails("skills have a name and a description", "disable-model-invocation must be true or false")
 
     def test_codex_metadata_scalar(self):
-        (self.root / "skills/restate/agents/openai.yaml").write_text("restate\n")
+        (self.root / "skills" / self.need_user_skill() / "agents/openai.yaml").write_text("hidden\n")
         self.assert_fails("user-invoked setting agrees across tools", "must be a YAML mapping, not str")
 
     def test_codex_policy_no(self):
-        self.replace("skills/restate/agents/openai.yaml", "allow_implicit_invocation: false", "allow_implicit_invocation: no")
+        self.replace(f"skills/{self.need_user_skill()}/agents/openai.yaml", "allow_implicit_invocation: false", "allow_implicit_invocation: no")
         self.assert_fails("user-invoked setting agrees across tools", "allow_implicit_invocation must be true or false")
 
     def test_readme_missing_claude_plugin_install(self):
@@ -120,11 +151,11 @@ class CheckTest(unittest.TestCase):
         self.assert_fails("README installs every tool from one path", "no Codex `codex plugin add zstack@zyaoj`")
 
     def test_codex_policy_deleted(self):
-        (self.root / "skills/restate/agents/openai.yaml").unlink()
+        (self.root / "skills" / self.need_user_skill() / "agents/openai.yaml").unlink()
         self.assert_fails("user-invoked setting agrees across tools", "needs policy.allow_implicit_invocation: false")
 
     def test_codex_policy_without_user_only_flag(self):
-        self.replace("skills/restate/SKILL.md", "disable-model-invocation: true\n", "")
+        self.replace(self.skill_md(self.need_user_skill()), "disable-model-invocation: true\n", "")
         self.assert_fails("user-invoked setting agrees across tools", "hides it from Codex")
 
     def test_symlink_in_repo(self):

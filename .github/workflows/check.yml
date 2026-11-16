@@ -49,7 +49,8 @@ jobs:
       - name: zstack is installed and enabled
         run: |
           python3 -c "import json; p = {x['pluginId']: x for x in json.load(open('plugins.json'))['installed']}['zstack@zyaoj']; assert p['enabled'], p"
-      - name: the installed copy holds restate and its Codex policy
+      - name: the installed copy holds every file under skills/
         run: |
-          ls "$CODEX_HOME"/plugins/cache/zyaoj/zstack/*/skills/restate/SKILL.md
-          ls "$CODEX_HOME"/plugins/cache/zyaoj/zstack/*/skills/restate/agents/openai.yaml
+          installed=$(echo "$CODEX_HOME"/plugins/cache/zyaoj/zstack/*)
+          test -d "$installed/skills"
+          diff <(cd skills && find . -type f | sort) <(cd "$installed/skills" && find . -type f | sort)
