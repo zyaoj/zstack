@@ -195,8 +195,9 @@ class CheckTest(unittest.TestCase):
 
     def test_skill_without_page(self):
         (self.root / self.page()).unlink()
-        self.replace("docs/contribute.md", f"(skills/{self.skill}.md)", "(README.md)")
         self.sub("docs/README.md", rf"^.*\(skills/{re.escape(self.skill)}\.md\).*\n", "")
+        for page in (self.root / "docs").rglob("*.md"):
+            page.write_text(page.read_text().replace(f"(skills/{self.skill}.md)", "(README.md)"))
         self.assert_fails("docs stay linked", f"skills/{self.skill}: no page at docs/skills/{self.skill}.md")
 
     def test_page_without_skill(self):

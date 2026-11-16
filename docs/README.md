@@ -20,12 +20,14 @@ Make sure that the agent understands the goal before it changes code.
 1. Type `restate` and your task.
 2. Read the restatement. Correct it if it is wrong.
 3. Tell the agent to start the work.
+4. To see the result as a table or a diagram, type `napkin`.
 
 ## Skills
 
 | Skill | Job | Who starts it |
 | --- | --- | --- |
 | [restate](skills/restate.md) | Restate the goal and the smallest change | You |
+| [napkin](skills/napkin.md) | Show a result as a table or a diagram | You |
 
 ## Skill graph
 
@@ -34,6 +36,7 @@ An arrow goes from a skill to a skill that builds on it. Each skill page lists t
 ```mermaid
 graph LR
   restate
+  napkin
 ```
 
 Next: [Update and remove zstack](manage.md).
