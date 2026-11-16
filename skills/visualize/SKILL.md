@@ -20,7 +20,7 @@ Show the result as a picture when a picture is faster to read than sentences. Pi
 - All three tools show Markdown tables. Keep the cells short.
 - Cursor and Codex draw Mermaid. Claude Code shows Mermaid as source. In Claude Code, draw the same diagram with box characters in a `text` block.
 - Keep Mermaid in the subset that Codex draws: at most 16 boxes and 24 arrows, labels of at most 40 characters, ids of ASCII letters, digits, and `_`, and flat states. Do not use subgraphs, styles, or `classDef`. Outside this subset, Codex shows the source.
-- No tool draws a funnel or a sankey. Draw them in a `text` block. Give the largest number 10 blocks, and scale the other bars to it.
+- No tool draws a funnel or a sankey. Draw them in a `text` block. In a funnel, the first stage gets 10 blocks. In a sankey, the total gets 10 blocks. Scale the other bars to it.
 
 ```text
 Asked    ██████████ 10
