@@ -24,29 +24,25 @@ All three tools find skills in `skills/<name>/SKILL.md` without any manifest ent
 
 ## Install from this private repo
 
-Clone once. Every tool installs from the same clone, and `gh` uses your GitHub login, so the private repo needs no extra setup.
+Clone once, straight into Cursor's local plugin folder. Every tool installs from that one folder, and `gh` uses your GitHub login, so the private repo needs no extra setup.
 
 ```bash
-gh repo clone zyaoj/zstack ~/code/zstack
+mkdir -p ~/.cursor/plugins/local
+gh repo clone zyaoj/zstack ~/.cursor/plugins/local/zstack
 ```
+
+Clone into that exact path. Do not clone elsewhere and symlink it in. Cursor does not load a symlink in `~/.cursor/plugins/local` that points outside that folder, and reloading does not fix it.
 
 ### Cursor
 
-1. Link the clone into Cursor's local plugin folder.
-
-	```bash
-	mkdir -p ~/.cursor/plugins/local
-	ln -s ~/code/zstack ~/.cursor/plugins/local/zstack
-	```
-
-2. In Cursor, open the command palette and run **Developer: Reload Window**. If the plugin still does not show, quit and reopen Cursor.
+In Cursor, open the command palette and run **Developer: Reload Window**. If the plugin still does not show, quit and reopen Cursor.
 
 ### Claude Code
 
-Add the clone as a local marketplace, then install the plugin from it.
+Add the folder as a local marketplace, then install the plugin from it.
 
 ```bash
-claude plugin marketplace add ~/code/zstack
+claude plugin marketplace add ~/.cursor/plugins/local/zstack
 claude plugin install zstack@zyaoj
 ```
 
@@ -57,7 +53,7 @@ claude plugin install zstack@zyaoj
 Same idea, with Codex's commands. Codex reads the same `marketplace.json`.
 
 ```bash
-codex plugin marketplace add ~/code/zstack
+codex plugin marketplace add ~/.cursor/plugins/local/zstack
 codex plugin add zstack@zyaoj
 ```
 
@@ -85,21 +81,35 @@ Keep the two settings in agreement. To let the agent pick a skill on its own, re
 ## Update
 
 ```bash
-git -C ~/code/zstack pull
+git -C ~/.cursor/plugins/local/zstack pull
 ```
 
-Then reload each tool.
+Then refresh each tool.
 
-- Cursor reads the clone through the link. Run **Developer: Reload Window**.
+- Cursor reads the folder directly. Run **Developer: Reload Window**.
 - Claude Code installs a copy. Run `claude plugin marketplace update zyaoj`, then `claude plugin update zstack@zyaoj`.
 - Codex installs a copy. Run `codex plugin add zstack@zyaoj` again.
 
 ## Uninstall
 
-```bash
-rm ~/.cursor/plugins/local/zstack
-claude plugin uninstall zstack@zyaoj
-codex plugin remove zstack@zyaoj
-```
+Order matters. Claude Code and Codex use the folder as their marketplace, so remove zstack from both before you delete the folder.
 
-Your clone stays.
+1. Remove the plugin and the marketplace from Claude Code.
+
+	```bash
+	claude plugin uninstall zstack@zyaoj
+	claude plugin marketplace remove zyaoj
+	```
+
+2. Remove the plugin and the marketplace from Codex.
+
+	```bash
+	codex plugin remove zstack@zyaoj
+	codex plugin marketplace remove zyaoj
+	```
+
+3. Delete the folder. This removes zstack from Cursor at the next reload. It also deletes the clone, so push any work you want to keep first.
+
+	```bash
+	rm -rf ~/.cursor/plugins/local/zstack
+	```
