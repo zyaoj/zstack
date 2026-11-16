@@ -1,0 +1,5 @@
+interface:
+  display_name: "Lingo"
+  short_description: "Keep the project's words and hard decisions in files"
+policy:
+  allow_implicit_invocation: false
