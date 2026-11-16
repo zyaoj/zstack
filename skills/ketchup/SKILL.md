@@ -16,7 +16,7 @@ A call is a step only the user can take, such as a merge, an approval, a choice,
 
 ## Reply
 
-Draw each table and picture with the [visualize](../visualize/SKILL.md) skill. Read that file first.
+Draw each table and picture with the [napkin](../napkin/SKILL.md) skill. Read that file first.
 
 Use plain words and short sentences. Name each PR or agent the way the user would, and link it.
 
