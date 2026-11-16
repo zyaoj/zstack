@@ -18,7 +18,7 @@ docs/
 
 1. Create `skills/<name>/SKILL.md`. Use the folder name as the `name` field.
 2. If only the user starts the skill, set `disable-model-invocation: true`. Also create `skills/<name>/agents/openai.yaml` with `allow_implicit_invocation: false`.
-3. Create `docs/skills/<name>.md`. Use the sections of [restate](skills/restate.md). Put a link to the docs home on line 3.
+3. Create `docs/skills/<name>.md`. Use the sections of [capiche](skills/capiche.md). Put a link to the docs home on line 3.
 4. Add a row for the skill to **Skills** in the [docs home](README.md).
 5. Add the skill to the skill graph in the docs home. Add an arrow from each skill that it builds on.
 6. List the same skills under **Builds on** on the skill page. Write `None.` if it builds on no skill.

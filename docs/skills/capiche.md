@@ -1,4 +1,4 @@
-# restate
+# capiche
 
 [zstack docs](../README.md)
 
@@ -18,13 +18,13 @@ Start a new session. Type the skill name and a task.
 
 | Tool | Type |
 | --- | --- |
-| Cursor | `/restate add a dark mode toggle to my blog` |
-| Claude Code | `/zstack:restate add a dark mode toggle to my blog` |
-| Codex | `$zstack:restate add a dark mode toggle to my blog` |
+| Cursor | `/capiche add a dark mode toggle to my blog` |
+| Claude Code | `/zstack:capiche add a dark mode toggle to my blog` |
+| Codex | `$zstack:capiche add a dark mode toggle to my blog` |
 
 ## It works if
 
-- The restatement shows your goal, not a different task.
+- The agent shows your goal, not a different task.
 - The agent changes no files in that turn.
 
 ## Builds on
