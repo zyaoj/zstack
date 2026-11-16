@@ -1,5 +1,5 @@
 ---
-name: restate
+name: capiche
 description: Restate the goal in your own words before any work starts.
 disable-model-invocation: true
 ---
