@@ -82,7 +82,7 @@ class CheckTest(unittest.TestCase):
         self.assert_fails("Cursor manifest matches the Cursor plugin schema", "unknown field verison")
 
     def test_manifest_versions_disagree(self):
-        self.edit_json(".claude-plugin/plugin.json", lambda m: m.update(version=m["version"] + "-mismatch"))
+        self.edit_json(".claude-plugin/plugin.json", lambda m: m.update(version=m["version"] + "-other"))
         self.assert_fails("Cursor and Claude Code manifests agree", "disagree on version")
 
     def test_marketplace_source_missing(self):
