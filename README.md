@@ -1,6 +1,14 @@
 # zstack
 
-Agent skills for Cursor, Claude Code, and Codex.
+Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
+
+| Skill | Use it to |
+| --- | --- |
+| [capiche](skills/capiche/SKILL.md) | Check that the agent understands your goal before it starts work |
+| [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
+| [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
+
+You start each skill by name. The links above open its full instructions.
 
 ## Install
 
@@ -43,9 +51,15 @@ Start a new session. Type the skill name and a task.
 | Claude Code | `/zstack:capiche add a dark mode toggle to my blog` |
 | Codex | `$zstack:capiche add a dark mode toggle to my blog` |
 
-The agent gives the goal and the smallest change. It does not change files.
+The agent gives the goal and the smallest change. It waits for you to tell it to start work.
+Replace `capiche` with `napkin` or `ketchup` to use the other skills.
 
-## Update
+The [short guide](docs/README.md) shows how to use them during a task.
+
+## Update and uninstall
+
+<details>
+<summary>Update zstack</summary>
 
 1. Get the changes.
 
@@ -67,16 +81,10 @@ The agent gives the goal and the smallest change. It does not change files.
 	codex plugin add zstack@zyaoj
 	```
 
-## Check
+</details>
 
-Run the check before you push a change.
-
-```bash
-pip install pyyaml
-python3 scripts/check.py
-```
-
-## Uninstall
+<details>
+<summary>Uninstall zstack</summary>
 
 > **Warning:** Remove zstack from Claude Code and Codex before you delete the folder. They use the folder as their marketplace.
 
@@ -101,3 +109,22 @@ python3 scripts/check.py
 	```bash
 	rm -rf ~/.cursor/plugins/local/zstack
 	```
+
+</details>
+
+## Contribute
+
+Add a skill at `skills/<name>/SKILL.md`, with a matching `name` and a `description` in its frontmatter.
+For a skill that only the user starts, set `disable-model-invocation: true`.
+Also set `policy.allow_implicit_invocation: false` in `skills/<name>/agents/openai.yaml`.
+
+Add a row to the skill table above. Keep full instructions in `SKILL.md`.
+Extend the guide when there is a new workflow to explain.
+
+Run the checks before you push a change.
+
+```bash
+pip install pyyaml
+python3 scripts/check.py
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
