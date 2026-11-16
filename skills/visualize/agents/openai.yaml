@@ -1,0 +1,5 @@
+interface:
+  display_name: "Visualize"
+  short_description: "Show a result as a table or diagram that each tool can show"
+policy:
+  allow_implicit_invocation: false
