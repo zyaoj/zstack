@@ -68,7 +68,56 @@ class CheckTest(unittest.TestCase):
 
     def test_skill_missing_description(self):
         self.replace("skills/restate/SKILL.md", "description: Restate the goal in your own words before any work starts.\n", "")
-        self.assert_fails("skills have a name and a description", "missing description")
+        self.assert_fails("skills have a name and a description", "description must be a non-empty string")
+
+    def test_cursor_manifest_null(self):
+        (self.root / ".cursor-plugin/plugin.json").write_text("null")
+        self.assert_fails("Cursor manifest matches the Cursor plugin schema", "must be a JSON object, not null")
+
+    def test_claude_manifest_array(self):
+        (self.root / ".claude-plugin/plugin.json").write_text("[]")
+        self.assert_fails("Cursor and Claude Code manifests agree", "must be a JSON object, not list")
+
+    def test_marketplace_string(self):
+        (self.root / ".claude-plugin/marketplace.json").write_text('"zyaoj"')
+        self.assert_fails("marketplace.json points at a plugin", "must be a JSON object, not str")
+
+    def test_marketplace_entry_not_object(self):
+        self.edit_json(".claude-plugin/marketplace.json", lambda m: m.update(plugins=["zstack"]))
+        self.assert_fails("marketplace.json points at a plugin", "plugins[0] must be an object")
+
+    def test_frontmatter_list(self):
+        path = self.root / "skills/restate/SKILL.md"
+        body = path.read_text().split("---\n", 2)[2]
+        path.write_text("---\n- restate\n---\n" + body)
+        self.assert_fails("skills have a name and a description", "must be a YAML mapping, not list")
+
+    def test_description_not_string(self):
+        self.replace("skills/restate/SKILL.md", "description: Restate", "description:\n  - Restate")
+        self.assert_fails("skills have a name and a description", "description must be a non-empty string")
+
+    def test_user_only_flag_yes(self):
+        self.replace("skills/restate/SKILL.md", "disable-model-invocation: true", "disable-model-invocation: yes")
+        self.assert_fails("skills have a name and a description", "disable-model-invocation must be true or false")
+
+    def test_codex_metadata_scalar(self):
+        (self.root / "skills/restate/agents/openai.yaml").write_text("restate\n")
+        self.assert_fails("user-invoked setting agrees across tools", "must be a YAML mapping, not str")
+
+    def test_codex_policy_no(self):
+        self.replace("skills/restate/agents/openai.yaml", "allow_implicit_invocation: false", "allow_implicit_invocation: no")
+        self.assert_fails("user-invoked setting agrees across tools", "allow_implicit_invocation must be true or false")
+
+    def test_readme_missing_claude_plugin_install(self):
+        self.replace("README.md", "claude plugin install zstack@zyaoj\n", "")
+        self.assert_fails("README installs every tool from one path", "no Claude Code `claude plugin install zstack@zyaoj`")
+
+    def test_readme_missing_codex_plugin_add_in_install(self):
+        path = self.root / "README.md"
+        text = path.read_text()
+        self.assertGreater(text.count("codex plugin add zstack@zyaoj\n"), 1, "fixture expects the command in Install and in Update")
+        path.write_text(text.replace("codex plugin add zstack@zyaoj\n", "", 1))
+        self.assert_fails("README installs every tool from one path", "no Codex `codex plugin add zstack@zyaoj`")
 
     def test_codex_policy_deleted(self):
         (self.root / "skills/restate/agents/openai.yaml").unlink()

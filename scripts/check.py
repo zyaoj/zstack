@@ -19,16 +19,81 @@ SHARED_FIELDS = ("name", "version", "description")
 TYPES = {"string": str, "object": dict, "array": list, "boolean": bool, "number": (int, float)}
 
 
+class Yaml12Loader(yaml.SafeLoader):
+    """Read booleans the way Codex's serde_yaml does: only true or false, in any case form."""
+
+
+Yaml12Loader.yaml_implicit_resolvers = {
+    first: [(tag, regexp) for tag, regexp in resolvers if tag != "tag:yaml.org,2002:bool"]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+Yaml12Loader.add_implicit_resolver(
+    "tag:yaml.org,2002:bool", re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"), list("tTfF")
+)
+
+
+def type_name(value):
+    return "null" if value is None else type(value).__name__
+
+
 def load_json(root, rel, errors):
     path = root / rel
     if not path.is_file():
         errors.append(f"missing {rel}")
         return None
     try:
-        return json.loads(path.read_text())
+        data = json.loads(path.read_text())
     except json.JSONDecodeError as err:
         errors.append(f"{rel}: invalid JSON ({err})")
         return None
+    if not isinstance(data, dict):
+        errors.append(f"{rel}: must be a JSON object, not {type_name(data)}")
+        return None
+    return data
+
+
+def load_yaml_mapping(text, label, errors):
+    try:
+        data = yaml.load(text, Loader=Yaml12Loader)
+    except yaml.YAMLError as err:
+        errors.append(f"{label}: invalid YAML ({err})")
+        return None
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        errors.append(f"{label}: must be a YAML mapping, not {type_name(data)}")
+        return None
+    return data
+
+
+def frontmatter(skill_md, errors):
+    label = f"skills/{skill_md.parent.name}/SKILL.md frontmatter"
+    match = re.match(r"^---\n(.*?)\n---\n", skill_md.read_text(), re.S)
+    if not match:
+        errors.append(f"{label}: missing")
+        return None
+    fields = load_yaml_mapping(match.group(1), label, errors)
+    if fields is not None and not isinstance(fields.get("disable-model-invocation", False), bool):
+        errors.append(f"{label}: disable-model-invocation must be true or false")
+        return None
+    return fields
+
+
+def codex_metadata(openai_yaml, errors):
+    """Mirror Codex: a file that fails its parse is ignored whole, so the skill becomes model-invoked."""
+    label = f"skills/{openai_yaml.parent.parent.name}/agents/openai.yaml"
+    metadata = load_yaml_mapping(openai_yaml.read_text(), label, errors)
+    if metadata is None:
+        return None
+    for section in ("interface", "policy"):
+        if not isinstance(metadata.get(section, {}), dict):
+            errors.append(f"{label}: {section} must be a mapping, not {type_name(metadata[section])}")
+            return None
+    implicit = metadata.get("policy", {}).get("allow_implicit_invocation", True)
+    if not isinstance(implicit, bool):
+        errors.append(f"{label}: policy.allow_implicit_invocation must be true or false; Codex ignores the file and lets the model pick the skill")
+        return None
+    return metadata
 
 
 def schema_errors(value, node, defs, where):
@@ -73,11 +138,6 @@ def schema_errors(value, node, defs, where):
     return errors
 
 
-def frontmatter(path):
-    match = re.match(r"^---\n(.*?)\n---\n", path.read_text(), re.S)
-    return (yaml.safe_load(match.group(1)) or {}) if match else {}
-
-
 def check_cursor_manifest(root):
     errors = []
     manifest = load_json(root, ".cursor-plugin/plugin.json", errors)
@@ -108,17 +168,24 @@ def check_marketplace(root):
         return errors
     if not market.get("name"):
         errors.append("marketplace.json: missing name")
-    if not (market.get("owner") or {}).get("name"):
-        errors.append("marketplace.json: missing owner.name")
-    if not market.get("plugins"):
-        errors.append("marketplace.json: lists no plugins")
-    for entry in market.get("plugins", []):
+    owner = market.get("owner")
+    if not isinstance(owner, dict) or not owner.get("name"):
+        errors.append("marketplace.json: owner must be an object with a name")
+    plugins = market.get("plugins")
+    if not isinstance(plugins, list) or not plugins:
+        errors.append("marketplace.json: plugins must be a non-empty list")
+        return errors
+    for index, entry in enumerate(plugins):
+        if not isinstance(entry, dict):
+            errors.append(f"marketplace.json: plugins[{index}] must be an object, not {type_name(entry)}")
+            continue
         source = str(entry.get("source", ""))
         folder = root if source in (".", "./") else root / source.removeprefix("./")
-        manifest = load_json(folder, ".claude-plugin/plugin.json", []) if folder.is_dir() else None
-        if manifest is None:
+        if not (folder / ".claude-plugin/plugin.json").is_file():
             errors.append(f"marketplace.json: plugin {entry.get('name')!r} source {source!r} has no .claude-plugin/plugin.json")
-        elif entry.get("name") != manifest.get("name"):
+            continue
+        manifest = load_json(folder, ".claude-plugin/plugin.json", [])
+        if manifest is not None and entry.get("name") != manifest.get("name"):
             errors.append(f"marketplace.json: plugin {entry.get('name')!r} does not match manifest name {manifest.get('name')!r}")
     return errors
 
@@ -134,11 +201,13 @@ def check_skills(root):
         if not skill_md.is_file():
             errors.append(f"skills/{skill.name}: missing SKILL.md")
             continue
-        fields = frontmatter(skill_md)
+        fields = frontmatter(skill_md, errors)
+        if fields is None:
+            continue
         if fields.get("name") != skill.name:
             errors.append(f"skills/{skill.name}: frontmatter name {fields.get('name')!r} does not match the folder")
-        if not fields.get("description"):
-            errors.append(f"skills/{skill.name}: missing description")
+        if not isinstance(fields.get("description"), str) or not fields["description"].strip():
+            errors.append(f"skills/{skill.name}: description must be a non-empty string")
     return errors
 
 
@@ -146,10 +215,15 @@ def check_invocation_agrees(root):
     errors = []
     for skill_md in sorted(root.glob("skills/*/SKILL.md")):
         skill = skill_md.parent
-        user_only = frontmatter(skill_md).get("disable-model-invocation") is True
+        fields = frontmatter(skill_md, [])
+        if fields is None:
+            continue
+        user_only = fields.get("disable-model-invocation") is True
         openai_yaml = skill / "agents/openai.yaml"
-        metadata = (yaml.safe_load(openai_yaml.read_text()) or {}) if openai_yaml.is_file() else {}
-        implicit = (metadata.get("policy") or {}).get("allow_implicit_invocation", True)
+        metadata = codex_metadata(openai_yaml, errors) if openai_yaml.is_file() else {}
+        if metadata is None:
+            continue
+        implicit = metadata.get("policy", {}).get("allow_implicit_invocation", True)
         if user_only and implicit is not False:
             errors.append(f"skills/{skill.name}: disable-model-invocation is true, so agents/openai.yaml needs policy.allow_implicit_invocation: false for Codex")
         if not user_only and implicit is False:
@@ -168,31 +242,55 @@ def check_no_symlinks(root):
     return errors
 
 
+def shell_words(command):
+    try:
+        return shlex.split(command)
+    except ValueError:
+        return command.split()
+
+
+def code_commands(markdown):
+    return [line.strip() for block in re.findall(r"```(?:bash|sh)?\n(.*?)```", markdown, re.S) for line in block.splitlines() if line.strip()]
+
+
+def install_section(markdown):
+    match = re.search(r"^## Install\b.*?$(.*?)(?=^## |\Z)", markdown, re.S | re.M)
+    return match.group(1) if match else ""
+
+
+def plugin_selector(root):
+    claude = load_json(root, ".claude-plugin/plugin.json", []) or {}
+    market = load_json(root, ".claude-plugin/marketplace.json", []) or {}
+    return f"{claude.get('name', 'zstack')}@{market.get('name', 'zyaoj')}"
+
+
 def check_readme_install(root):
     readme = root / "README.md"
     if not readme.is_file():
         return ["missing README.md"]
     errors = []
-    commands = [line.strip() for block in re.findall(r"```(?:bash|sh)?\n(.*?)```", readme.read_text(), re.S) for line in block.splitlines()]
-    seen = set()
-    for command in commands:
-        try:
-            words = shlex.split(command)
-        except ValueError:
-            words = command.split()
+    text = readme.read_text()
+    for command in code_commands(text):
+        words = shell_words(command)
         if "ln" in words and "-s" in words:
             errors.append(f"README.md: `{command}` makes a symlink; Cursor does not load a symlinked plugin")
         if words[:3] == ["gh", "repo", "clone"] or words[:2] == ["git", "clone"]:
-            seen.add("clone")
             if words[-1] != INSTALL_PATH:
                 errors.append(f"README.md: `{command}` clones to {words[-1]}, not {INSTALL_PATH}")
-        if words[:4] in (["claude", "plugin", "marketplace", "add"], ["codex", "plugin", "marketplace", "add"]):
-            seen.add(words[0])
-            if words[-1] != INSTALL_PATH:
-                errors.append(f"README.md: `{command}` adds {words[-1]}, not {INSTALL_PATH}")
-    for step, label in (("clone", "clone command"), ("claude", "Claude Code marketplace add"), ("codex", "Codex marketplace add")):
-        if step not in seen:
-            errors.append(f"README.md: install steps have no {label}")
+        if words[1:4] == ["plugin", "marketplace", "add"] and words[-1] != INSTALL_PATH:
+            errors.append(f"README.md: `{command}` adds {words[-1]}, not {INSTALL_PATH}")
+    selector = plugin_selector(root)
+    required = {
+        "clone into the Cursor plugin folder": lambda w: (w[:3] == ["gh", "repo", "clone"] or w[:2] == ["git", "clone"]) and w[-1] == INSTALL_PATH,
+        "Claude Code marketplace add": lambda w: w[:4] == ["claude", "plugin", "marketplace", "add"] and w[-1] == INSTALL_PATH,
+        f"Claude Code `claude plugin install {selector}`": lambda w: w[:3] == ["claude", "plugin", "install"] and w[-1] == selector,
+        "Codex marketplace add": lambda w: w[:4] == ["codex", "plugin", "marketplace", "add"] and w[-1] == INSTALL_PATH,
+        f"Codex `codex plugin add {selector}`": lambda w: w[:3] == ["codex", "plugin", "add"] and w[-1] == selector,
+    }
+    install_words = [shell_words(command) for command in code_commands(install_section(text))]
+    for label, matches in required.items():
+        if not any(matches(words) for words in install_words):
+            errors.append(f"README.md: the Install section has no {label}")
     return errors
 
 
