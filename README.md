@@ -2,6 +2,14 @@
 
 Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 
+| Skill | Use it to |
+| --- | --- |
+| [capiche](skills/capiche/SKILL.md) | Check that the agent understands your goal before it starts work |
+| [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
+| [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
+
+You start each skill by name. The links above open its full instructions.
+
 ## Install
 
 Clone the repository into the Cursor local plugin folder.
@@ -33,6 +41,90 @@ codex plugin marketplace add ~/.cursor/plugins/local/zstack
 codex plugin add zstack@zyaoj
 ```
 
-## Learn
+## Use
 
-Read the [zstack docs](docs/README.md). They show the workflow and each skill.
+Start a new session. Type the skill name and a task.
+
+| Tool | Type |
+| --- | --- |
+| Cursor | `/capiche add a dark mode toggle to my blog` |
+| Claude Code | `/zstack:capiche add a dark mode toggle to my blog` |
+| Codex | `$zstack:capiche add a dark mode toggle to my blog` |
+
+The agent gives the goal and the smallest change. It waits for you to tell it to start work.
+Replace `capiche` with `napkin` or `ketchup` to use the other skills.
+
+The [short guide](docs/README.md) shows how to use them during a task.
+
+## Update and uninstall
+
+<details>
+<summary>Update zstack</summary>
+
+1. Get the changes.
+
+	```bash
+	git -C ~/.cursor/plugins/local/zstack pull
+	```
+
+2. In Cursor, run **Developer: Reload Window**.
+3. In Claude Code, update the marketplace and the plugin.
+
+	```bash
+	claude plugin marketplace update zyaoj
+	claude plugin update zstack@zyaoj
+	```
+
+4. In Codex, install the plugin again.
+
+	```bash
+	codex plugin add zstack@zyaoj
+	```
+
+</details>
+
+<details>
+<summary>Uninstall zstack</summary>
+
+> **Warning:** Remove zstack from Claude Code and Codex before you delete the folder. They use the folder as their marketplace.
+
+1. Remove zstack from Claude Code.
+
+	```bash
+	claude plugin uninstall zstack@zyaoj
+	claude plugin marketplace remove zyaoj
+	```
+
+2. Remove zstack from Codex.
+
+	```bash
+	codex plugin remove zstack@zyaoj
+	codex plugin marketplace remove zyaoj
+	```
+
+3. Delete the folder. This also removes zstack from Cursor.
+
+	> **Warning:** This deletes your clone. Push your changes before you delete the folder.
+
+	```bash
+	rm -rf ~/.cursor/plugins/local/zstack
+	```
+
+</details>
+
+## Contribute
+
+Add a skill at `skills/<name>/SKILL.md`, with a matching `name` and a `description` in its frontmatter.
+For a skill that only the user starts, set `disable-model-invocation: true`.
+Also set `policy.allow_implicit_invocation: false` in `skills/<name>/agents/openai.yaml`.
+
+Add a row to the skill table above. Keep full instructions in `SKILL.md`.
+Extend the guide when there is a new workflow to explain.
+
+Run the checks before you push a change.
+
+```bash
+pip install pyyaml
+python3 scripts/check.py
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
