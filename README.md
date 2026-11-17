@@ -123,6 +123,7 @@ For a skill that only the user starts, set `disable-model-invocation: true`.
 Also set `policy.allow_implicit_invocation: false` in `skills/<name>/agents/openai.yaml`.
 
 Add a row to the skill table above. Keep full instructions in `SKILL.md`.
+Inside a skill, name actions, not tools. Name a tool only for a limit that the agent cannot see, such as what a tool can show.
 Extend the guide when there is a new workflow to explain.
 
 Run the checks before you push a change.
