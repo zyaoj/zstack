@@ -23,7 +23,7 @@ _Avoid_: Bill, payment request
 
 ## Several contexts
 
-`GLOSSARY-MAP.md` at the root lists each context, where its glossary lives, and how the contexts relate.
+`GLOSSARY-MAP.md` at the root lists each context, where its glossary lives, and how the contexts relate. A context's glossary can sit next to its code. Its ADRs do not. They go in `docs/adr/<context>/`, as [adr-format.md](adr-format.md) says.
 
 ```md
 # Glossary map

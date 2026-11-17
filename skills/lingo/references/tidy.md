@@ -19,11 +19,17 @@ Check each entry for these problems.
 
 Group the entries that remain under subheadings.
 
-Propose a split into contexts with a `GLOSSARY-MAP.md` when two areas use one word differently, or when one glossary has more than 40 entries.
+Propose a split into contexts with a `GLOSSARY-MAP.md` when two areas use one word differently, or when one glossary has more than 40 entries. With the split, propose a folder for each existing ADR, as [adr-format.md](adr-format.md) says, and the `docs/adr/README.md` index. Move each file with `git mv`, keep its number, and fix every link to it.
 
 ## ADRs
 
 Flag an ADR that the code no longer follows, or that a later ADR contradicts. Propose a new ADR that supersedes it. Never propose to delete one.
+
+In a repo with `GLOSSARY-MAP.md`, also flag these.
+
+- A subfolder of `docs/adr/` or a context in the map that the index does not list.
+- A subfolder whose name does not match a context in the map.
+- A number used by two ADRs. Give the newer one the next free number and fix its links.
 
 ## Confirm
 
