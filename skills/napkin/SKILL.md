@@ -1,6 +1,6 @@
 ---
 name: napkin
-description: Sketch a result as a clean table or diagram in Zhiyuan's style, in Cursor, Claude Code, or Codex, or as an Excalidraw file.
+description: Sketch a result as a clean table or diagram in Zhiyuan's style, in the chat or as an Excalidraw file.
 disable-model-invocation: true
 ---
 
@@ -8,14 +8,11 @@ Show the result as a picture when a picture is faster to read than sentences.
 
 ## Draw it in the chat
 
-**In Cursor**, follow Cursor's built-in `visualize` skill, at `~/.cursor/skills-cursor/visualize/SKILL.md`. It picks the form and draws it. Then apply the taste below. If that file is missing, use the limits for Claude Code and Codex.
+If `~/.cursor/skills-cursor/visualize/SKILL.md` exists, follow it, then apply the taste below. Otherwise, know these limits.
 
-**In Claude Code and Codex**, there is no `visualize`. Know these limits:
-
-- All three tools show Markdown tables.
 - Codex draws Mermaid only in a subset: at most 16 boxes and 24 arrows, labels of at most 40 characters, ids of ASCII letters, digits, and `_`, and flat states. Do not use subgraphs, styles, or `classDef`. Outside this subset, Codex shows the source.
 - Claude Code shows Mermaid as source. Draw diagrams with box characters in a `text` block.
-- No tool draws a funnel or a sankey. Use text bars.
+- Draw a funnel or a sankey as text bars.
 
 ## Draw it in Excalidraw
 
