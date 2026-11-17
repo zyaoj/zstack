@@ -1,5 +1,5 @@
 interface:
-  display_name: "Capiche"
+  display_name: "Restate"
   short_description: "Say the goal again before work starts"
 policy:
   allow_implicit_invocation: false
