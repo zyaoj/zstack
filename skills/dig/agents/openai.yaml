@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dig"
+  short_description: "Answer a question from primary sources in a cited note"
+policy:
+  allow_implicit_invocation: false
