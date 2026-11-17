@@ -8,7 +8,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [grill-me](skills/grill-me/SKILL.md) | Answer questions about a plan until you and the agent agree on it |
 | [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
 | [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
-| [lingo](skills/lingo/SKILL.md) | Record the project's words in a glossary and its hard decisions as ADRs |
+| [lingo](skills/lingo/SKILL.md) | Record the project's words in a glossary and its hard decisions as ADRs. Clean up an old glossary with `lingo tidy` |
 
 You start each skill by name. The links above open its full instructions.
 

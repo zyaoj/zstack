@@ -16,6 +16,25 @@ Add these only when they help.
 - **Considered options**, when a rejected option is worth remembering.
 - **Consequences**, when an effect downstream is not obvious.
 
+## Supersede
+
+When a new ADR reverses an old one, change only the status of the old one. Leave its text as it was.
+
+```md
+---
+status: superseded by [ADR-0007](0007-slug.md)
+---
+```
+
+Start the new ADR with a link back.
+
+```md
+---
+status: accepted
+supersedes: [ADR-0003](0003-slug.md)
+---
+```
+
 ## What qualifies
 
 - The shape of the system, such as a monorepo or an event-sourced write model.
