@@ -1,0 +1,5 @@
+interface:
+  display_name: "Grill Me"
+  short_description: "Agree on a plan through rounds of questions"
+policy:
+  allow_implicit_invocation: false
