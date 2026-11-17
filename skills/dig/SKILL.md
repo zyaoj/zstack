@@ -6,11 +6,7 @@ disable-model-invocation: true
 
 Find the facts. Leave the decision to the user.
 
-## Who reads
-
-In Cursor and Claude Code, give the reading to one subagent with a fresh context, and keep working. Give it the question and the path of this file. Tell it to do the reading itself and to start no subagent of its own.
-
-In Codex, read inline. Plugins there have no subagents. If you are already a subagent, also read inline.
+Hand the reading to one subagent with a fresh context if you can, and keep working. Give it the question and this file's path. Tell it to read inline and start no subagent of its own. Otherwise read inline.
 
 ## Scope
 
