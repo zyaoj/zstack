@@ -1,6 +1,27 @@
 # ADR format
 
-Name each ADR `docs/adr/NNNN-slug.md`. Take the highest number in the folder and add one. Start at `0001`.
+Name each ADR `NNNN-slug.md`. Start at `0001`.
+
+One sequence of numbers covers every folder. Take the highest number anywhere under `docs/adr/` and add one. Never change or reuse a number, even when its file moves.
+
+## Folders
+
+A repo without `GLOSSARY-MAP.md` keeps all ADRs flat in `docs/adr/`, with no index.
+
+A repo with `GLOSSARY-MAP.md` puts each ADR in one of two places.
+
+- A decision that crosses contexts goes in `docs/adr/`.
+- A decision for one context goes in `docs/adr/<context>/`, named after that context in the map in lowercase kebab-case. For example, `docs/adr/billing/0004-bill-after-shipping.md`.
+
+When you create the first subfolder, also create `docs/adr/README.md`. Add a line to it for each new subfolder. It lists folders, not single ADRs.
+
+```md
+# Decisions
+
+- [Top level](./). Decisions that cross contexts.
+- [Billing](billing/). Invoices and payments.
+- [Ordering](ordering/). Receiving and tracking customer orders.
+```
 
 ```md
 # {Short title of the decision}
@@ -26,7 +47,7 @@ status: superseded by [ADR-0007](0007-slug.md)
 ---
 ```
 
-Start the new ADR with a link back.
+Start the new ADR with a link back. When the two ADRs sit in different folders, use relative paths such as `../billing/0003-slug.md`.
 
 ```md
 ---

@@ -12,7 +12,7 @@ Keep the glossary small. Removing or merging an entry is worth as much as adding
 
 Most repos have one `GLOSSARY.md` at the root and ADRs in `docs/adr/`.
 
-If a `GLOSSARY-MAP.md` exists at the root, the repo has several contexts. Read the map to find each context's `GLOSSARY.md` and its own `docs/adr/`. Root `docs/adr/` keeps the decisions that cross contexts. When you cannot tell which context a topic belongs to, ask.
+If a `GLOSSARY-MAP.md` exists at the root, the repo has several contexts. Read the map to find each context's `GLOSSARY.md`. All ADRs still live under the root `docs/adr/`. Decisions that cross contexts sit at its top level. Each context gets one subfolder named after it in the map, such as `docs/adr/billing/`, with no deeper folders. `docs/adr/README.md` lists the folders. When you cannot tell which context a topic belongs to, ask.
 
 Create a file or folder only when you have something to write in it.
 
