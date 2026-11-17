@@ -27,7 +27,7 @@ Flag an ADR that the code no longer follows, or that a later ADR contradicts. Pr
 
 In a repo with `GLOSSARY-MAP.md`, also flag these.
 
-- A subfolder of `docs/adr/` that the index does not list.
+- A subfolder of `docs/adr/` or a context in the map that the index does not list.
 - A subfolder whose name does not match a context in the map.
 - A number used by two ADRs. Give the newer one the next free number and fix its links.
 

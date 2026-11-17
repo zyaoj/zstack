@@ -13,7 +13,7 @@ A repo with `GLOSSARY-MAP.md` puts each ADR in one of two places.
 - A decision that crosses contexts goes in `docs/adr/`.
 - A decision for one context goes in `docs/adr/<context>/`, named after that context in the map in lowercase kebab-case. For example, `docs/adr/billing/0004-bill-after-shipping.md`.
 
-When you create the first subfolder, also create `docs/adr/README.md`. Add a line to it for each new subfolder. It lists folders, not single ADRs.
+When you create the first subfolder, also create `docs/adr/README.md`. Give it a line for the top level and one for each context in the map, with what it covers. Add a line when the map gains a context. It lists folders, not single ADRs.
 
 ```md
 # Decisions
