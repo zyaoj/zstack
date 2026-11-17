@@ -8,7 +8,7 @@ Run the [grill-me](../grill-me/SKILL.md) interview and keep the files of the [li
 
 ## Together
 
-- The glossary and ADRs are the only files you may change before the user confirms the plan. Change nothing else.
+- Before the user confirms the plan, change only lingo's files. These are the glossary, the ADRs, and the ADR index.
 - After each round, write every word the answers settled to the glossary before you ask the next round. Do not wait for the end.
 - When a decision meets lingo's three conditions for an ADR, ask whether to write one as a question in the next round, with your recommendation. Write it only after a yes.
 
