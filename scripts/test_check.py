@@ -175,6 +175,18 @@ class CheckTest(unittest.TestCase):
         (self.root / "skills" / skill / "agents/openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n")
         self.assert_fails("user-invoked setting agrees across tools", "hides it from Codex")
 
+    def test_rule_not_always_on(self):
+        self.replace("rules/writing.md", "alwaysApply: true", "alwaysApply: false")
+        self.assert_fails("rules reach every tool", "alwaysApply: true")
+
+    def test_rule_without_hook(self):
+        shutil.copy(self.root / "rules/writing.md", self.root / "rules/other.md")
+        self.assert_fails("rules reach every tool", "rules/other.md: no SessionStart hook")
+
+    def test_rule_renamed(self):
+        (self.root / "rules/writing.md").rename(self.root / "rules/style.md")
+        self.assert_fails("rules reach every tool", "prints rules/writing.md, which does not exist")
+
     def test_symlink_in_repo(self):
         os.symlink("../README.md", self.root / "skills/README.md")
         self.assert_fails("no symlinks in the repo", "Codex drops symlinks")

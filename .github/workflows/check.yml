@@ -30,6 +30,17 @@ jobs:
       - run: npm install -g @anthropic-ai/claude-code
       - run: claude --version
       - run: claude plugin validate . --strict
+      - run: claude plugin marketplace add "$GITHUB_WORKSPACE"
+      - run: claude plugin install zstack@zyaoj
+      - name: the SessionStart hook sends rules/writing.md to the model
+        env:
+          ANTHROPIC_BASE_URL: http://127.0.0.1:8765
+          ANTHROPIC_API_KEY: fake
+        run: |
+          python3 scripts/fake_model.py serve 8765 "$RUNNER_TEMP/requests.log" &
+          sleep 1
+          timeout 120 claude -p "Say hi." || true
+          python3 scripts/fake_model.py check "$RUNNER_TEMP/requests.log" rules/writing.md
 
   codex:
     runs-on: ubuntu-latest
@@ -54,3 +65,11 @@ jobs:
           installed=$(echo "$CODEX_HOME"/plugins/cache/zyaoj/zstack/*)
           test -d "$installed/skills"
           diff <(cd skills && find . -type f | sort) <(cd "$installed/skills" && find . -type f | sort)
+      - name: the SessionStart hook sends rules/writing.md to the model
+        env:
+          CODEX_API_KEY: fake
+        run: |
+          python3 scripts/fake_model.py serve 8765 "$RUNNER_TEMP/requests.log" &
+          sleep 1
+          timeout 120 codex exec --skip-git-repo-check --dangerously-bypass-hook-trust -c 'openai_base_url="http://127.0.0.1:8765/v1"' "Say hi." || true
+          python3 scripts/fake_model.py check "$RUNNER_TEMP/requests.log" rules/writing.md

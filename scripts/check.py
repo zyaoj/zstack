@@ -249,6 +249,43 @@ def check_model_invoked_triggers(root):
     return errors
 
 
+def session_start_commands(root):
+    manifest = load_json(root, ".claude-plugin/plugin.json", [])
+    if manifest is None:
+        return None
+    hooks = manifest.get("hooks")
+    events = hooks.get("hooks") if isinstance(hooks, dict) else None
+    groups = events.get("SessionStart") if isinstance(events, dict) else None
+    return [
+        handler.get("command", "")
+        for group in (groups if isinstance(groups, list) else [])
+        if isinstance(group, dict)
+        for handler in group.get("hooks", [])
+        if isinstance(handler, dict)
+    ]
+
+
+def check_rules(root):
+    """Cursor loads rules/*.md itself. Claude Code and Codex get each rule from a SessionStart hook in the Claude Code manifest."""
+    errors = []
+    commands = session_start_commands(root)
+    if commands is None:
+        return errors
+    commands = " ".join(commands)
+    for rule in sorted(root.glob("rules/*.md")):
+        rel = f"rules/{rule.name}"
+        match = re.match(r"^---\n(.*?)\n---\n", rule.read_text(), re.S)
+        fields = load_yaml_mapping(match.group(1), f"{rel} frontmatter", errors) if match else None
+        if not fields or fields.get("alwaysApply") is not True:
+            errors.append(f"{rel}: needs frontmatter with alwaysApply: true, or Cursor does not load it in every chat")
+        if f"${{CLAUDE_PLUGIN_ROOT}}/{rel}" not in commands:
+            errors.append(f"{rel}: no SessionStart hook in .claude-plugin/plugin.json prints it, so Claude Code and Codex never see it")
+    for rel in sorted(set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/(rules/[^\s\"']+)", commands))):
+        if not (root / rel).is_file():
+            errors.append(f".claude-plugin/plugin.json: the SessionStart hook prints {rel}, which does not exist")
+    return errors
+
+
 def check_no_symlinks(root):
     errors = []
     for dirpath, dirnames, filenames in os.walk(root):
@@ -319,6 +356,7 @@ CHECKS = {
     "skills have a name and a description": check_skills,
     "user-invoked setting agrees across tools": check_invocation_agrees,
     "model-invoked skills say when they apply": check_model_invoked_triggers,
+    "rules reach every tool": check_rules,
     "no symlinks in the repo": check_no_symlinks,
     "README installs every tool from one path": check_readme_install,
 }
