@@ -187,6 +187,15 @@ class CheckTest(unittest.TestCase):
         (self.root / "rules/writing.md").rename(self.root / "rules/style.md")
         self.assert_fails("rules reach every tool", "prints rules/writing.md, which does not exist")
 
+    def test_inline_hooks(self):
+        hooks = json.loads((self.root / "hooks/session-start.json").read_text())
+        self.edit_json(".claude-plugin/plugin.json", lambda m: m.update(hooks=hooks))
+        self.assert_fails("rules reach every tool", "hooks must name a hooks file")
+
+    def test_hooks_file_missing(self):
+        (self.root / "hooks/session-start.json").unlink()
+        self.assert_fails("rules reach every tool", "missing hooks/session-start.json")
+
     def test_symlink_in_repo(self):
         os.symlink("../README.md", self.root / "skills/README.md")
         self.assert_fails("no symlinks in the repo", "Codex drops symlinks")

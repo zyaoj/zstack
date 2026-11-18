@@ -6,18 +6,5 @@
 		"name": "Zhiyuan"
 	},
 	"repository": "https://github.com/zyaoj/zstack",
-	"hooks": {
-		"hooks": {
-			"SessionStart": [
-				{
-					"hooks": [
-						{
-							"type": "command",
-							"command": "sed '1,/^---$/d' \"${CLAUDE_PLUGIN_ROOT}/rules/writing.md\""
-						}
-					]
-				}
-			]
-		}
-	}
+	"hooks": "./hooks/session-start.json"
 }

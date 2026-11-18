@@ -137,7 +137,7 @@ Inside a skill, name actions, not tools. Name a tool only for a limit that the a
 Extend the guide when there is a new workflow to explain.
 
 Add a rule at `rules/<name>.md` only for an instruction that applies to each reply. The agent reads each rule in each session, so keep it short.
-Set `alwaysApply: true` in its frontmatter for Cursor. For Claude Code and Codex, add a command that prints the rule to the `SessionStart` hook in `.claude-plugin/plugin.json`.
+Set `alwaysApply: true` in its frontmatter for Cursor. For Claude Code and Codex, add a command that prints the rule to the `SessionStart` hook in `hooks/session-start.json`.
 
 Run the checks before you push a change.
 

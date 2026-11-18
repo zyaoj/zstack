@@ -249,12 +249,9 @@ def check_model_invoked_triggers(root):
     return errors
 
 
-def session_start_commands(root):
-    manifest = load_json(root, ".claude-plugin/plugin.json", [])
-    if manifest is None:
-        return None
-    hooks = manifest.get("hooks")
-    events = hooks.get("hooks") if isinstance(hooks, dict) else None
+def session_start_commands(root, hooks_path, errors):
+    hooks = load_json(root, hooks_path, errors) or {}
+    events = hooks.get("hooks")
     groups = events.get("SessionStart") if isinstance(events, dict) else None
     return [
         handler.get("command", "")
@@ -266,23 +263,28 @@ def session_start_commands(root):
 
 
 def check_rules(root):
-    """Cursor loads rules/*.md itself. Claude Code and Codex get each rule from a SessionStart hook in the Claude Code manifest."""
+    """Cursor loads rules/*.md itself. Claude Code and Codex get each rule from a SessionStart hook in the file that the Claude Code manifest names."""
     errors = []
-    commands = session_start_commands(root)
-    if commands is None:
+    manifest = load_json(root, ".claude-plugin/plugin.json", [])
+    rules = sorted(root.glob("rules/*.md"))
+    if manifest is None or not rules and "hooks" not in manifest:
         return errors
-    commands = " ".join(commands)
-    for rule in sorted(root.glob("rules/*.md")):
+    hooks_path = manifest.get("hooks")
+    if not isinstance(hooks_path, str):
+        errors.append(".claude-plugin/plugin.json: hooks must name a hooks file; Claude Code and Codex read an inline hooks object in different shapes")
+        return errors
+    commands = " ".join(session_start_commands(root, hooks_path.removeprefix("./"), errors))
+    for rule in rules:
         rel = f"rules/{rule.name}"
         match = re.match(r"^---\n(.*?)\n---\n", rule.read_text(), re.S)
         fields = load_yaml_mapping(match.group(1), f"{rel} frontmatter", errors) if match else None
         if not fields or fields.get("alwaysApply") is not True:
             errors.append(f"{rel}: needs frontmatter with alwaysApply: true, or Cursor does not load it in every chat")
         if f"${{CLAUDE_PLUGIN_ROOT}}/{rel}" not in commands:
-            errors.append(f"{rel}: no SessionStart hook in .claude-plugin/plugin.json prints it, so Claude Code and Codex never see it")
+            errors.append(f"{rel}: no SessionStart hook in {hooks_path} prints it, so Claude Code and Codex never see it")
     for rel in sorted(set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/(rules/[^\s\"']+)", commands))):
         if not (root / rel).is_file():
-            errors.append(f".claude-plugin/plugin.json: the SessionStart hook prints {rel}, which does not exist")
+            errors.append(f"{hooks_path}: the SessionStart hook prints {rel}, which does not exist")
     return errors
 
 
