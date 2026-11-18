@@ -8,6 +8,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [grill-me](skills/grill-me/SKILL.md) | Answer questions about a plan until you and the agent agree on it |
 | [grill-with-docs](skills/grill-with-docs/SKILL.md) | Agree on a change in a repository and record its words and hard decisions while you answer |
 | [dig](skills/dig/SKILL.md) | Get the facts for a decision from primary sources, in one note that cites each fact |
+| [wayfinder](skills/wayfinder/SKILL.md) | Plan a task that is too large for one session, as a map of decisions in issues. Make one decision in each session |
 | [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
 | [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
 | [lingo](skills/lingo/SKILL.md) | Record the project's words in a glossary and its hard decisions as ADRs. Clean up an old glossary with `lingo tidy` |
@@ -56,7 +57,7 @@ Start a new session. Type the skill name and a task.
 | Codex | `$zstack:restate add a dark mode toggle to my blog` |
 
 The agent gives the goal and the smallest change. It waits for you to tell it to start work.
-Replace `restate` with `grill-me`, `grill-with-docs`, `dig`, `napkin`, `ketchup`, or `lingo` to use the other skills.
+Replace `restate` with `grill-me`, `grill-with-docs`, `dig`, `wayfinder`, `napkin`, `ketchup`, or `lingo` to use the other skills.
 
 The [short guide](docs/README.md) shows how to use them during a task.
 
