@@ -16,6 +16,7 @@ INSTALL_PATH = "~/.cursor/plugins/local/zstack"
 SCHEMA_PATH = Path(__file__).with_name("cursor-plugin.schema.json")
 KEBAB = re.compile(r"^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$")
 SHARED_FIELDS = ("name", "version", "description")
+MODEL_TRIGGER = "Use when "
 TYPES = {"string": str, "object": dict, "array": list, "boolean": bool, "number": (int, float)}
 
 
@@ -231,6 +232,23 @@ def check_invocation_agrees(root):
     return errors
 
 
+def check_model_invoked_triggers(root):
+    """A skill the agent starts itself fires on its description alone, so the description must say when."""
+    errors = []
+    for skill_md in sorted(root.glob("skills/*/SKILL.md")):
+        skill = skill_md.parent
+        fields = frontmatter(skill_md, [])
+        if not fields or fields.get("disable-model-invocation") is True or not isinstance(fields.get("description"), str):
+            continue
+        openai_yaml = skill / "agents/openai.yaml"
+        metadata = codex_metadata(openai_yaml, []) if openai_yaml.is_file() else {}
+        if metadata is None or metadata.get("policy", {}).get("allow_implicit_invocation", True) is False:
+            continue
+        if not fields["description"].startswith(MODEL_TRIGGER):
+            errors.append(f"skills/{skill.name}: the agent starts this skill itself, so its description must start with {MODEL_TRIGGER!r} and say when it applies")
+    return errors
+
+
 def check_no_symlinks(root):
     errors = []
     for dirpath, dirnames, filenames in os.walk(root):
@@ -300,6 +318,7 @@ CHECKS = {
     "marketplace.json points at a plugin": check_marketplace,
     "skills have a name and a description": check_skills,
     "user-invoked setting agrees across tools": check_invocation_agrees,
+    "model-invoked skills say when they apply": check_model_invoked_triggers,
     "no symlinks in the repo": check_no_symlinks,
     "README installs every tool from one path": check_readme_install,
 }

@@ -17,6 +17,13 @@ Before the agent edits your blog, check that it understands the task.
 The agent says the goal in its own words and names the smallest change. It does not edit files or run commands.
 Correct any misunderstanding. When the goal fits, tell the agent to start work.
 
+## Get proof that it works
+
+You do not start `prove-it`. The agent starts it when the task changes files.
+Before the agent edits, it writes the check that will prove the change, such as a test or a command.
+At the end, it shows that command and its output. It also tells you what the check did not cover.
+If the agent cannot run the check, it gives you the command to run.
+
 ## Inspect the result
 
 Ask for a picture when it would make the change easier to understand.
