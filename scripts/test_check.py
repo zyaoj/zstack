@@ -19,11 +19,18 @@ class CheckTest(unittest.TestCase):
         self.skill = sorted(p.name for p in (self.root / "skills").iterdir() if p.is_dir())[0]
         user_only = sorted(p.parent.parent.name for p in (self.root / "skills").glob("*/agents/openai.yaml"))
         self.user_skill = user_only[0] if user_only else None
+        model = sorted(p.parent.name for p in (self.root / "skills").glob("*/SKILL.md") if "disable-model-invocation: true" not in p.read_text())
+        self.model_skill = model[0] if model else None
 
     def need_user_skill(self):
         if self.user_skill is None:
             self.skipTest("needs a user-invoked skill with agents/openai.yaml")
         return self.user_skill
+
+    def need_model_skill(self):
+        if self.model_skill is None:
+            self.skipTest("needs a model-invoked skill")
+        return self.model_skill
 
     def skill_md(self, skill=None):
         return f"skills/{skill or self.skill}/SKILL.md"
@@ -156,6 +163,16 @@ class CheckTest(unittest.TestCase):
 
     def test_codex_policy_without_user_only_flag(self):
         self.replace(self.skill_md(self.need_user_skill()), "disable-model-invocation: true\n", "")
+        self.assert_fails("user-invoked setting agrees across tools", "hides it from Codex")
+
+    def test_model_skill_without_trigger(self):
+        self.sub(self.skill_md(self.need_model_skill()), r"^description: Use when ", "description: Always ")
+        self.assert_fails("model-invoked skills say when they apply", "must start with 'Use when '")
+
+    def test_model_skill_hidden_from_codex(self):
+        skill = self.need_model_skill()
+        (self.root / "skills" / skill / "agents").mkdir(exist_ok=True)
+        (self.root / "skills" / skill / "agents/openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n")
         self.assert_fails("user-invoked setting agrees across tools", "hides it from Codex")
 
     def test_symlink_in_repo(self):

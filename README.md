@@ -12,8 +12,9 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
 | [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
 | [lingo](skills/lingo/SKILL.md) | Record the project's words in a glossary and its hard decisions as ADRs. Clean up an old glossary with `lingo tidy` |
+| [prove-it](skills/prove-it/SKILL.md) | Make the agent run a check and show its output before it says that a task is done |
 
-You start each skill by name. The links above open its full instructions.
+You start each skill by name. The agent starts `prove-it` when a task changes files. You do not type its name. The links above open the full instructions for each skill.
 
 ## Install
 
@@ -122,6 +123,7 @@ The [short guide](docs/README.md) shows how to use them during a task.
 Add a skill at `skills/<name>/SKILL.md`, with a matching `name` and a `description` in its frontmatter.
 For a skill that only the user starts, set `disable-model-invocation: true`.
 Also set `policy.allow_implicit_invocation: false` in `skills/<name>/agents/openai.yaml`.
+For a skill that the agent starts, do not set these values. Its description must start with `Use when` and tell exactly when the skill applies.
 
 Add a row to the skill table above. Keep full instructions in `SKILL.md`.
 Inside a skill, name actions, not tools. Name a tool only for a limit that the agent cannot see, such as what a tool can show.
