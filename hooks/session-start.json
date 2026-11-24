@@ -1,0 +1,15 @@
+{
+	"description": "Give each rule to Claude Code and Codex. Cursor loads rules/ itself and does not read this file.",
+	"hooks": {
+		"SessionStart": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "sed '1,/^---$/d' \"${CLAUDE_PLUGIN_ROOT}/rules/writing.md\""
+					}
+				]
+			}
+		]
+	}
+}

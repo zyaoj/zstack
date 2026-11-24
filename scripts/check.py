@@ -249,6 +249,45 @@ def check_model_invoked_triggers(root):
     return errors
 
 
+def session_start_commands(root, hooks_path, errors):
+    hooks = load_json(root, hooks_path, errors) or {}
+    events = hooks.get("hooks")
+    groups = events.get("SessionStart") if isinstance(events, dict) else None
+    return [
+        handler.get("command", "")
+        for group in (groups if isinstance(groups, list) else [])
+        if isinstance(group, dict)
+        for handler in group.get("hooks", [])
+        if isinstance(handler, dict)
+    ]
+
+
+def check_rules(root):
+    """Cursor loads rules/*.md itself. Claude Code and Codex get each rule from a SessionStart hook in the file that the Claude Code manifest names."""
+    errors = []
+    manifest = load_json(root, ".claude-plugin/plugin.json", [])
+    rules = sorted(root.glob("rules/*.md"))
+    if manifest is None or not rules and "hooks" not in manifest:
+        return errors
+    hooks_path = manifest.get("hooks")
+    if not isinstance(hooks_path, str):
+        errors.append(".claude-plugin/plugin.json: hooks must name a hooks file; Claude Code and Codex read an inline hooks object in different shapes")
+        return errors
+    commands = " ".join(session_start_commands(root, hooks_path.removeprefix("./"), errors))
+    for rule in rules:
+        rel = f"rules/{rule.name}"
+        match = re.match(r"^---\n(.*?)\n---\n", rule.read_text(), re.S)
+        fields = load_yaml_mapping(match.group(1), f"{rel} frontmatter", errors) if match else None
+        if not fields or fields.get("alwaysApply") is not True:
+            errors.append(f"{rel}: needs frontmatter with alwaysApply: true, or Cursor does not load it in every chat")
+        if f"${{CLAUDE_PLUGIN_ROOT}}/{rel}" not in commands:
+            errors.append(f"{rel}: no SessionStart hook in {hooks_path} prints it, so Claude Code and Codex never see it")
+    for rel in sorted(set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/(rules/[^\s\"']+)", commands))):
+        if not (root / rel).is_file():
+            errors.append(f"{hooks_path}: the SessionStart hook prints {rel}, which does not exist")
+    return errors
+
+
 def check_no_symlinks(root):
     errors = []
     for dirpath, dirnames, filenames in os.walk(root):
@@ -319,6 +358,7 @@ CHECKS = {
     "skills have a name and a description": check_skills,
     "user-invoked setting agrees across tools": check_invocation_agrees,
     "model-invoked skills say when they apply": check_model_invoked_triggers,
+    "rules reach every tool": check_rules,
     "no symlinks in the repo": check_no_symlinks,
     "README installs every tool from one path": check_readme_install,
 }
