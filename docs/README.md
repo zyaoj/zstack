@@ -40,6 +40,18 @@ Cursor can use its built-in visualization skill. Codex can show small Mermaid di
 For a file you can keep or edit, add `as Excalidraw` to the request.
 Open the `.excalidraw` file at [excalidraw.com](https://excalidraw.com), in the Excalidraw extension for Cursor or VS Code, or in Obsidian's Excalidraw plugin.
 
+## Fix a bug with a playbook
+
+If the toggle forgets the theme after a reload, start the bug fix playbook.
+
+```text
+/zstack-mode the toggle forgets the theme after a reload
+```
+
+The agent names the playbook and puts its steps in a todo list.
+It writes a check that fails because of the bug before it changes the code. It ends when that check passes.
+For a new feature, start `zstack-mode` in the same way. The agent picks the feature playbook.
+
 ## Return to the task
 
 When you come back to the same chat, ask what changed and what needs your decision.

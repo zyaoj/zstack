@@ -36,6 +36,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 
 | The user wants to | Skill | They end with |
 | --- | --- | --- |
+| Fix a bug or build a feature, step by step | [zstack-mode](../zstack-mode/SKILL.md) | The fix or the feature, with the playbook's last check passing |
 | Get the facts a decision waits on | [dig](../dig/SKILL.md) | One note that cites a source for each claim |
 | Settle a word or record a hard decision, with no plan to grill | [lingo](../lingo/SKILL.md) | A glossary entry or an ADR |
 | Clean up an old glossary | [lingo](../lingo/SKILL.md), as `lingo tidy` | One table of fixes, applied after one yes |
@@ -51,6 +52,7 @@ The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes 
 - grill-with-docs settles the words for a change it plans. lingo alone settles a word when no change is being planned.
 - dig finds facts. The grilling skills settle decisions. Give dig the facts first when a decision waits on them.
 - ketchup reports the state of this chat. napkin draws any result.
+- The alignment skills stop at an agreed plan. zstack-mode goes on to do the work, and its feature playbook starts with restate or grill-with-docs.
 
 ## Reply
 
