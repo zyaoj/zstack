@@ -16,7 +16,7 @@ class CheckTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / "zstack"
         shutil.copytree(REPO, self.root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
-        self.skill = sorted(p.name for p in (self.root / "skills").iterdir() if p.is_dir())[0]
+        self.skill = sorted(p.name for p in (self.root / "skills").iterdir() if p.is_dir() and p.name != check.ROUTER)[0]
         user_only = sorted(p.parent.parent.name for p in (self.root / "skills").glob("*/agents/openai.yaml"))
         self.user_skill = user_only[0] if user_only else None
         model = sorted(p.parent.name for p in (self.root / "skills").glob("*/SKILL.md") if "disable-model-invocation: true" not in p.read_text())
@@ -65,9 +65,13 @@ class CheckTest(unittest.TestCase):
     def test_repo_passes(self):
         self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
 
+    def router_md(self):
+        return self.skill_md(check.ROUTER)
+
     def rename_skill(self, old, new):
         (self.root / "skills" / old).rename(self.root / "skills" / new)
         self.sub(self.skill_md(new), rf"^name: {re.escape(old)}$", f"name: {new}")
+        self.replace(self.router_md(), f"](../{old}/SKILL.md)", f"](../{new}/SKILL.md)")
 
     def test_renamed_skill_passes(self):
         self.rename_skill(self.skill, "renamed-skill")
@@ -76,7 +80,30 @@ class CheckTest(unittest.TestCase):
     def test_added_skill_passes(self):
         shutil.copytree(self.root / "skills" / self.skill, self.root / "skills/added-skill")
         self.sub(self.skill_md("added-skill"), rf"^name: {re.escape(self.skill)}$", "name: added-skill")
+        with open(self.root / self.router_md(), "a") as router:
+            router.write("\nUse [added-skill](../added-skill/SKILL.md) for tests.\n")
         self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
+
+    def test_skill_missing_from_router(self):
+        shutil.copytree(self.root / "skills" / self.skill, self.root / "skills/added-skill")
+        self.sub(self.skill_md("added-skill"), rf"^name: {re.escape(self.skill)}$", "name: added-skill")
+        self.assert_fails("ask-z maps every skill", "never links skills/added-skill/SKILL.md")
+
+    def test_router_names_skill_without_link(self):
+        path = self.root / self.router_md()
+        text = path.read_text()
+        self.assertIn(f"](../{self.skill}/SKILL.md)", text)
+        path.write_text(re.sub(rf"\[([^\]]*)\]\(\.\./{re.escape(self.skill)}/SKILL\.md\)", r"\1", text))
+        self.assert_fails("ask-z maps every skill", f"never links skills/{self.skill}/SKILL.md")
+
+    def test_router_links_missing_skill(self):
+        with open(self.root / self.router_md(), "a") as router:
+            router.write("\nUse [gone](../gone/SKILL.md) for tests.\n")
+        self.assert_fails("ask-z maps every skill", "links ../gone/SKILL.md, which does not exist")
+
+    def test_router_missing(self):
+        shutil.rmtree(self.root / "skills" / check.ROUTER)
+        self.assert_fails("ask-z maps every skill", f"missing skills/{check.ROUTER}/SKILL.md")
 
     def test_cursor_name_not_kebab_case(self):
         self.edit_json(".cursor-plugin/plugin.json", lambda m: m.update(name="ZStack"))
@@ -102,6 +129,7 @@ class CheckTest(unittest.TestCase):
 
     def test_skill_folder_renamed(self):
         (self.root / "skills" / self.skill).rename(self.root / "skills" / f"{self.skill}-renamed")
+        self.replace(self.router_md(), f"](../{self.skill}/SKILL.md)", f"](../{self.skill}-renamed/SKILL.md)")
         self.assert_fails("skills have a name and a description", "does not match the folder")
 
     def test_skill_missing_description(self):

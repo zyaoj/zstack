@@ -13,6 +13,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
 | [lingo](skills/lingo/SKILL.md) | Record the project's words in a glossary and its hard decisions as ADRs. Clean up an old glossary with `lingo tidy` |
 | [prove-it](skills/prove-it/SKILL.md) | Make the agent run a check and show its output before it says that a task is done |
+| [ask-z](skills/ask-z/SKILL.md) | Find the skill for your situation, and get a prompt to send |
 
 You start each skill by name. The agent starts `prove-it` when a task changes files. You do not type its name. The links above open the full instructions for each skill.
 
@@ -69,6 +70,7 @@ Start a new session. Type the skill name and a task.
 
 The agent gives the goal and the smallest change. It waits for you to tell it to start work.
 Replace `restate` with `grill-me`, `grill-with-docs`, `dig`, `wayfinder`, `napkin`, `ketchup`, or `lingo` to use the other skills.
+If you do not know which skill to use, type `ask-z` and your situation.
 
 The [short guide](docs/README.md) shows how to use them during a task.
 
@@ -138,6 +140,7 @@ Also set `policy.allow_implicit_invocation: false` in `skills/<name>/agents/open
 For a skill that the agent starts, do not set these values. Its description must start with `Use when` and tell exactly when the skill applies.
 
 Add a row to the skill table above. Keep full instructions in `SKILL.md`.
+Add a link to the new skill in [ask-z](skills/ask-z/SKILL.md). Write when to use the skill. The checks fail when `ask-z` does not link a skill.
 Inside a skill, name actions, not tools. Name a tool only for a limit that the agent cannot see, such as what a tool can show.
 Extend the guide when there is a new workflow to explain.
 

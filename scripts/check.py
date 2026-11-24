@@ -16,6 +16,8 @@ INSTALL_PATH = "~/.cursor/plugins/local/zstack"
 SCHEMA_PATH = Path(__file__).with_name("cursor-plugin.schema.json")
 KEBAB = re.compile(r"^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$")
 SHARED_FIELDS = ("name", "version", "description")
+ROUTER = "ask-z"
+SKILL_LINK = re.compile(r"\]\(\.\./([^/)]+)/SKILL\.md\)")
 MODEL_TRIGGER = "Use when "
 TYPES = {"string": str, "object": dict, "array": list, "boolean": bool, "number": (int, float)}
 
@@ -249,6 +251,18 @@ def check_model_invoked_triggers(root):
     return errors
 
 
+def check_router(root):
+    """The router links each skill by relative path, so the agent can open the file it recommends."""
+    rel = f"skills/{ROUTER}/SKILL.md"
+    if not (root / rel).is_file():
+        return [f"missing {rel}"]
+    linked = set(SKILL_LINK.findall((root / rel).read_text()))
+    skills = {p.parent.name for p in root.glob("skills/*/SKILL.md")} - {ROUTER}
+    errors = [f"{rel}: never links skills/{name}/SKILL.md, so the user never hears of it" for name in sorted(skills - linked)]
+    errors += [f"{rel}: links ../{name}/SKILL.md, which does not exist" for name in sorted(linked - skills - {ROUTER})]
+    return errors
+
+
 def session_start_commands(root, hooks_path, errors):
     hooks = load_json(root, hooks_path, errors) or {}
     events = hooks.get("hooks")
@@ -358,6 +372,7 @@ CHECKS = {
     "skills have a name and a description": check_skills,
     "user-invoked setting agrees across tools": check_invocation_agrees,
     "model-invoked skills say when they apply": check_model_invoked_triggers,
+    "ask-z maps every skill": check_router,
     "rules reach every tool": check_rules,
     "no symlinks in the repo": check_no_symlinks,
     "README installs every tool from one path": check_readme_install,
