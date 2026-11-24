@@ -50,7 +50,12 @@ codex plugin marketplace add ~/.cursor/plugins/local/zstack
 codex plugin add zstack@zyaoj
 ```
 
-When Codex starts, it shows **Hooks need review**. Select **Trust all and continue**, or select **Review hooks** and trust only the zstack hook. If you do not trust the hook, Codex does not get the writing rule.
+When Codex starts, it shows **Hooks need review**. Do one of these steps:
+
+- Select **Trust all and continue**. Codex also trusts the other hooks that wait for review.
+- Select **Review hooks**. Then trust only the zstack hook.
+
+If you do not trust the hook, Codex does not get the writing rule.
 
 ## Use
 
@@ -136,7 +141,7 @@ Add a row to the skill table above. Keep full instructions in `SKILL.md`.
 Inside a skill, name actions, not tools. Name a tool only for a limit that the agent cannot see, such as what a tool can show.
 Extend the guide when there is a new workflow to explain.
 
-Add a rule at `rules/<name>.md` only for an instruction that applies to each reply. The agent reads each rule in each session, so keep it short.
+Add a rule at `rules/<name>.md` only for an instruction that applies to each reply. The agent reads each rule in each session. Keep each rule short.
 Set `alwaysApply: true` in its frontmatter for Cursor. For Claude Code and Codex, add a command that prints the rule to the `SessionStart` hook in `hooks/session-start.json`.
 
 Run the checks before you push a change.
