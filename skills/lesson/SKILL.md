@@ -28,7 +28,7 @@ First read the skill, rule, or instructions file that should have prevented the 
 
 Take the first level that can stop the mistake. Within that level, make the smallest change.
 
-1. **Remove it or make it fail.** Delete the wrong path that agents copy, or add a check, test, or lint that fails on the mistake. Make the error name the right way.
+1. **Remove it or make it fail.** Delete the old way that agents copy, such as a stale script or example. Or add a check, test, or lint that fails on the mistake. Make the error name the right way.
 2. **Edit what should have caught it.** Sharpen the line the agent missed, and add the mistake as an example. If a skill should have started by itself and did not, sharpen its description.
 3. **Add a skill** for a judgment call or a workflow that nothing covers yet. Add a rule instead only when the lesson applies to every reply.
 
@@ -50,7 +50,7 @@ Reply with one table, with one row for each mistake and one fix in each row.
 
 Quote each correction in a few words. Under Where, give the repo and the file. Under Proof, name the check that will show the fix works.
 
-Below the table, list what you dropped and why, one line each. Then list the mistakes corrected only once. The user may know that one of them repeats an earlier session. If no mistake repeats, say so first.
+Below the table, list what you dropped and why, one line each. Then list the mistakes corrected only once. The user may know that one of them repeats an earlier session. If no mistake repeats, say so in place of the table.
 
 Wait for the user to approve, change, or drop each fix.
 
