@@ -1,0 +1,57 @@
+---
+name: ask-z
+description: Ask which zstack skill fits your situation. A short map of every skill, when to reach for it, and what it leaves you with.
+disable-model-invocation: true
+---
+
+Point the user to the zstack skill that fits, and give them one prompt to send. Do not start the skill. The user decides when to start it.
+
+This map is for orientation only. Before you say what a skill does, read its `SKILL.md`. When the file and this map disagree, trust the file.
+
+Write skill names with no prefix. Each tool starts a skill in its own way.
+
+## Find the need
+
+Read the need from the message and the chat. If it is still unclear, ask one question with a few choices, such as these.
+
+- Agree on a goal or a plan
+- Get the facts for a decision
+- See a result
+- Catch up on this chat
+
+## Agree before you build
+
+Pick the alignment skill by how much there is to settle.
+
+| The user has | Skill | They end with |
+| --- | --- | --- |
+| A clear task, and wants a quick check that the agent understands it | [restate](../restate/SKILL.md) | The goal and the smallest change, in one reply |
+| An idea or a plan with no repo under it | [grill-me](../grill-me/SKILL.md) | A plan they confirmed |
+| A change in this repo that fits one session | [grill-with-docs](../grill-with-docs/SKILL.md) | A confirmed plan, and the glossary and ADRs updated |
+| An effort that needs many sessions | [wayfinder](../wayfinder/SKILL.md) | A map issue with one ticket for each open decision |
+
+When the user cannot tell whether the effort fits one session, start with grill-with-docs. It says when the plan needs a map.
+
+## Other skills
+
+| The user wants to | Skill | They end with |
+| --- | --- | --- |
+| Get the facts a decision waits on | [dig](../dig/SKILL.md) | One note that cites a source for each claim |
+| Settle a word or record a hard decision, with no plan to grill | [lingo](../lingo/SKILL.md) | A glossary entry or an ADR |
+| Clean up an old glossary | [lingo](../lingo/SKILL.md), as `lingo tidy` | One table of fixes, applied after one yes |
+| See a result as a picture | [napkin](../napkin/SKILL.md) | A table or diagram, or an Excalidraw file |
+| Catch up on this chat | [ketchup](../ketchup/SKILL.md) | A status table and every call that waits on them |
+
+The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes files. The user never needs to type it. Name it when the user asks how to get proof that work is done.
+
+## Close calls
+
+- restate checks one goal in one reply. grill-me asks rounds of questions until no decision is open.
+- grill-with-docs runs the grill-me interview and writes settled words to files. Use it whenever a repo is there.
+- grill-with-docs settles the words for a change it plans. lingo alone settles a word when no change is being planned.
+- dig finds facts. The grilling skills settle decisions. Give dig the facts first when a decision waits on them.
+- ketchup reports the state of this chat. napkin draws any result.
+
+## Reply
+
+Lead with the skill and one line on why it fits. Then give one prompt in a code block, as the skill name and the task. Name a second skill only when the call is close, and say what tips it.

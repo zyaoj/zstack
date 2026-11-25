@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ask Z"
+  short_description: "Find the zstack skill that fits your situation"
+policy:
+  allow_implicit_invocation: false

@@ -4,6 +4,8 @@
 
 Use each skill when it helps. This example follows a dark mode change from the first request to a later catch-up.
 
+If you do not know which skill to use, type `ask-z` and your situation. The agent names a skill and gives you a prompt to send.
+
 The prompts below use Cursor syntax. See the [README](../README.md#use) for Claude Code and Codex prefixes.
 
 ## Agree on the change
