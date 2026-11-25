@@ -13,6 +13,8 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
 | [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
 | [lingo](skills/lingo/SKILL.md) | Record the project's words in a glossary and its hard decisions as ADRs. Clean up an old glossary with `lingo tidy` |
+| [unslop](skills/unslop/SKILL.md) | Remove the marks of AI writing from a text, and keep its meaning |
+| [no-comments](skills/no-comments/SKILL.md) | Delete the code comments that the code can replace, and find the code that needs a clearer name or shape |
 | [prove-it](skills/prove-it/SKILL.md) | Make the agent run a check and show its output before it says that a task is done |
 | [ask-z](skills/ask-z/SKILL.md) | Find the skill for your situation, and get a prompt to send |
 
@@ -70,7 +72,7 @@ Start a new session. Type the skill name and a task.
 | Codex | `$zstack:restate add a dark mode toggle to my blog` |
 
 The agent gives the goal and the smallest change. It waits for you to tell it to start work.
-Replace `restate` with `grill-me`, `grill-with-docs`, `dig`, `wayfinder`, `zstack-mode`, `napkin`, `ketchup`, or `lingo` to use the other skills.
+Replace `restate` with `grill-me`, `grill-with-docs`, `dig`, `wayfinder`, `zstack-mode`, `napkin`, `ketchup`, `lingo`, `unslop`, or `no-comments` to use the other skills.
 If you do not know which skill to use, type `ask-z` and your situation.
 
 The [short guide](docs/README.md) shows how to use them during a task.

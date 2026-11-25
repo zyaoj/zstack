@@ -42,6 +42,8 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | Clean up an old glossary | [lingo](../lingo/SKILL.md), as `lingo tidy` | One table of fixes, applied after one yes |
 | See a result as a picture | [napkin](../napkin/SKILL.md) | A table or diagram, or an Excalidraw file |
 | Catch up on this chat | [ketchup](../ketchup/SKILL.md) | A status table and every call that waits on them |
+| Clean up a text that reads as if AI wrote it | [unslop](../unslop/SKILL.md) | The same text, plainer, with the same meaning |
+| Remove code comments before a review | [no-comments](../no-comments/SKILL.md) | Fewer comments, and a list of code to rename or reshape |
 
 The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes files. The user never needs to type it. Name it when the user asks how to get proof that work is done.
 
@@ -52,6 +54,7 @@ The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes 
 - grill-with-docs settles the words for a change it plans. lingo alone settles a word when no change is being planned.
 - dig finds facts. The grilling skills settle decisions. Give dig the facts first when a decision waits on them.
 - ketchup reports the state of this chat. napkin draws any result.
+- unslop edits prose. no-comments edits the comments in code. The writing rule already shapes each reply, so unslop is for text that exists.
 - The alignment skills stop at an agreed plan. zstack-mode goes on to do the work, and its feature playbook starts with restate or grill-with-docs.
 
 ## Reply
