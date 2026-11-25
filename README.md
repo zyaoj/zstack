@@ -22,6 +22,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [unslop](skills/unslop/SKILL.md) | Remove the marks of AI writing from a text, and keep its meaning |
 | [no-comments](skills/no-comments/SKILL.md) | Delete the code comments that the code can replace, and find the code that needs a clearer name or shape |
 | [prove-it](skills/prove-it/SKILL.md) | Make the agent run a check and show its output before it says that a task is done |
+| [lesson](skills/lesson/SKILL.md) | Stop a mistake that you corrected two times. The agent proposes a check, a rule, or a skill, and makes the change only after you say yes |
 | [ask-z](skills/ask-z/SKILL.md) | Find the skill for your situation, and get a prompt to send |
 
 You start each skill by name. The agent starts `prove-it` when a task changes files. You do not type its name. The links above open the full instructions for each skill.
