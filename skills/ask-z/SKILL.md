@@ -45,6 +45,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | Clean up an old glossary | [lingo](../lingo/SKILL.md), as `lingo tidy` | One table of fixes, applied after one yes |
 | See a result as a picture | [napkin](../napkin/SKILL.md) | A table or diagram, or an Excalidraw file |
 | Catch up on this chat | [ketchup](../ketchup/SKILL.md) | A status table and every call that waits on them |
+| Stop a mistake they corrected twice | [lesson](../lesson/SKILL.md) | One proposed fix for each repeated mistake, and a PR for each fix they approve |
 | Clean up a text that reads as if AI wrote it | [unslop](../unslop/SKILL.md) | The same text, plainer, with the same meaning |
 | Remove code comments before a review | [no-comments](../no-comments/SKILL.md) | Fewer comments, and a list of code to rename or reshape |
 | Write or review a doc, a README, or a PR description | [technical-writing](../technical-writing/SKILL.md) | A text in one mode, with steps in ASD-STE100 style |
@@ -60,6 +61,7 @@ The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes 
 - grill-with-docs settles the words for a change it plans. lingo alone settles a word when no change is being planned.
 - dig finds facts. The grilling skills settle decisions. Give dig the facts first when a decision waits on them.
 - ketchup reports the state of this chat. napkin draws any result.
+- ketchup and lesson both read this chat. ketchup reports where the work stands. lesson turns the user's repeated corrections into fixes.
 - unslop edits prose. no-comments edits the comments in code. The writing rule already shapes each reply, so unslop is for text that exists.
 - The alignment skills stop at an agreed plan. zstack-mode goes on to do the work, and its feature playbook starts with restate or grill-with-docs.
 - how explains what the code does now. why explains how it got that way, from the record. dig finds facts outside the code.

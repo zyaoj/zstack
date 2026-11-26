@@ -1,0 +1,5 @@
+interface:
+  display_name: "Lesson"
+  short_description: "Turn repeated corrections into a check, rule, or skill"
+policy:
+  allow_implicit_invocation: false
