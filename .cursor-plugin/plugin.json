@@ -6,5 +6,6 @@
 		"name": "Zhiyuan"
 	},
 	"repository": "https://github.com/zyaoj/zstack",
-	"hooks": "./hooks/git-guardrails.json"
+	"hooks": "./hooks/git-guardrails.json",
+	"agents": "./agents/"
 }
