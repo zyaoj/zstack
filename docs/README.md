@@ -50,7 +50,7 @@ If the toggle forgets the theme after a reload, start the bug fix playbook.
 
 The agent names the playbook and puts its steps in a todo list.
 It writes a check that fails because of the bug before it changes the code. It ends when that check passes.
-For a new feature, start `zstack-mode` in the same way. The agent picks the feature playbook.
+For a new feature, start `zstack-mode` in the same way. The agent picks the feature playbook. For large work, it writes its own steps and shows them to you first.
 
 ## Return to the task
 

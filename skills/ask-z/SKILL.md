@@ -36,7 +36,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 
 | The user wants to | Skill | They end with |
 | --- | --- | --- |
-| Fix a bug or build a feature, step by step | [zstack-mode](../zstack-mode/SKILL.md) | The fix or the feature, with the playbook's last check passing |
+| Fix a bug, build a feature, or do large work, step by step | [zstack-mode](../zstack-mode/SKILL.md) | The work done, with the playbook's last check passing |
 | Get the facts a decision waits on | [dig](../dig/SKILL.md) | One note that cites a source for each claim |
 | Learn how a part of the code works before they change it | [how](../how/SKILL.md) | An explanation with file and line citations, and where each kind of change goes |
 | Learn why the code is shaped the way it is | [why](../why/SKILL.md) | A cited read of the commits, PRs, and issues behind it |
