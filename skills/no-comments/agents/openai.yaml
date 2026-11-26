@@ -1,0 +1,5 @@
+interface:
+  display_name: "No Comments"
+  short_description: "Delete code comments that the code can replace"
+policy:
+  allow_implicit_invocation: false
