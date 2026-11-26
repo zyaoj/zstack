@@ -1,0 +1,5 @@
+interface:
+  display_name: "Handoff"
+  short_description: "Write a note so a fresh session can go on with the work"
+policy:
+  allow_implicit_invocation: false

@@ -38,12 +38,17 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | --- | --- | --- |
 | Fix a bug or build a feature, step by step | [zstack-mode](../zstack-mode/SKILL.md) | The fix or the feature, with the playbook's last check passing |
 | Get the facts a decision waits on | [dig](../dig/SKILL.md) | One note that cites a source for each claim |
+| Learn how a part of the code works before they change it | [how](../how/SKILL.md) | An explanation with file and line citations, and where each kind of change goes |
+| Learn why the code is shaped the way it is | [why](../why/SKILL.md) | A cited read of the commits, PRs, and issues behind it |
 | Settle a word or record a hard decision, with no plan to grill | [lingo](../lingo/SKILL.md) | A glossary entry or an ADR |
 | Clean up an old glossary | [lingo](../lingo/SKILL.md), as `lingo tidy` | One table of fixes, applied after one yes |
 | See a result as a picture | [napkin](../napkin/SKILL.md) | A table or diagram, or an Excalidraw file |
 | Catch up on this chat | [ketchup](../ketchup/SKILL.md) | A status table and every call that waits on them |
 | Clean up a text that reads as if AI wrote it | [unslop](../unslop/SKILL.md) | The same text, plainer, with the same meaning |
 | Remove code comments before a review | [no-comments](../no-comments/SKILL.md) | Fewer comments, and a list of code to rename or reshape |
+| Write or review a doc, a README, or a PR description | [technical-writing](../technical-writing/SKILL.md) | A text in one mode, with steps in ASD-STE100 style |
+| Hear the last reply again, simply | [bro](../bro/SKILL.md) | The same facts in short sentences and common words |
+| Go on with this work in a new session or another tool | [handoff](../handoff/SKILL.md) | A note outside the repo, and one prompt that starts from it |
 
 The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes files. The user never needs to type it. Name it when the user asks how to get proof that work is done.
 
@@ -56,6 +61,9 @@ The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes 
 - ketchup reports the state of this chat. napkin draws any result.
 - unslop edits prose. no-comments edits the comments in code. The writing rule already shapes each reply, so unslop is for text that exists.
 - The alignment skills stop at an agreed plan. zstack-mode goes on to do the work, and its feature playbook starts with restate or grill-with-docs.
+- how explains what the code does now. why explains how it got that way, from the record. dig finds facts outside the code.
+- technical-writing shapes a whole doc and runs unslop on it. unslop alone only removes the marks of AI writing.
+- bro says the last reply again, simply. ketchup reports what changed. handoff writes a note for a new session.
 
 ## Reply
 

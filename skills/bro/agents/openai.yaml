@@ -1,0 +1,5 @@
+interface:
+  display_name: "Bro"
+  short_description: "Say the last reply again, simply"
+policy:
+  allow_implicit_invocation: false

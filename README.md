@@ -8,11 +8,16 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [grill-me](skills/grill-me/SKILL.md) | Answer questions about a plan until you and the agent agree on it |
 | [grill-with-docs](skills/grill-with-docs/SKILL.md) | Agree on a change in a repository and record its words and hard decisions while you answer |
 | [dig](skills/dig/SKILL.md) | Get the facts for a decision from primary sources, in one note that cites each fact |
+| [how](skills/how/SKILL.md) | Learn how a part of the code works, and where a change to it goes |
+| [why](skills/why/SKILL.md) | Learn why the code is the way it is, from its commits, pull requests, and issues |
 | [wayfinder](skills/wayfinder/SKILL.md) | Plan a task that is too large for one session, as a map of decisions in issues. Make one decision in each session |
 | [zstack-mode](skills/zstack-mode/SKILL.md) | Fix a bug or build a feature with a playbook. The agent puts the steps in a todo list and ends with a check |
 | [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
 | [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
+| [bro](skills/bro/SKILL.md) | Get the last reply again in simple words, when you did not understand it |
+| [handoff](skills/handoff/SKILL.md) | Write a note that lets a new session, in any tool, continue the work |
 | [lingo](skills/lingo/SKILL.md) | Record the project's words in a glossary and its hard decisions as ADRs. Clean up an old glossary with `lingo tidy` |
+| [technical-writing](skills/technical-writing/SKILL.md) | Write or review docs, pull request descriptions, and commit messages that readers understand the first time |
 | [unslop](skills/unslop/SKILL.md) | Remove the marks of AI writing from a text, and keep its meaning |
 | [no-comments](skills/no-comments/SKILL.md) | Delete the code comments that the code can replace, and find the code that needs a clearer name or shape |
 | [prove-it](skills/prove-it/SKILL.md) | Make the agent run a check and show its output before it says that a task is done |
@@ -72,7 +77,7 @@ Start a new session. Type the skill name and a task.
 | Codex | `$zstack:restate add a dark mode toggle to my blog` |
 
 The agent gives the goal and the smallest change. It waits for you to tell it to start work.
-Replace `restate` with `grill-me`, `grill-with-docs`, `dig`, `wayfinder`, `zstack-mode`, `napkin`, `ketchup`, `lingo`, `unslop`, or `no-comments` to use the other skills.
+To use another skill, replace `restate` with its name from the skill table above.
 If you do not know which skill to use, type `ask-z` and your situation.
 
 The [short guide](docs/README.md) shows how to use them during a task.
@@ -143,6 +148,7 @@ Also set `policy.allow_implicit_invocation: false` in `skills/<name>/agents/open
 For a skill that the agent starts, do not set these values. Its description must start with `Use when` and tell exactly when the skill applies.
 
 Add a row to the skill table above. Keep full instructions in `SKILL.md`.
+Write the README and the guide with the [technical-writing](skills/technical-writing/SKILL.md) skill.
 Add a link to the new skill in [ask-z](skills/ask-z/SKILL.md). Write when to use the skill. The checks fail when `ask-z` does not link a skill.
 Inside a skill, name actions, not tools. Name a tool only for a limit that the agent cannot see, such as what a tool can show.
 Extend the guide when there is a new workflow to explain.

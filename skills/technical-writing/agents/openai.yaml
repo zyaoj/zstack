@@ -1,0 +1,5 @@
+interface:
+  display_name: "Technical Writing"
+  short_description: "Write docs and PR text that read right the first time"
+policy:
+  allow_implicit_invocation: false
