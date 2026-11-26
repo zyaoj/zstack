@@ -63,3 +63,14 @@ When you come back to the same chat, ask what changed and what needs your decisi
 The agent summarizes progress since your last message and checks the current state where it can.
 It lists decisions waiting on you, with a recommendation, evidence, and risk for each one.
 It only reads in this turn. It marks anything it cannot check as "not checked".
+
+## Continue in a new session
+
+When a chat gets long, or when you move to another tool, ask for a handoff note.
+
+```text
+/handoff
+```
+
+The agent writes the goal, the state of the work, the next steps, and the open decisions to a self-contained note outside the repository. A new agent that never saw the chat can understand each line.
+It gives you the path of the note and a prompt that starts the next session from it.
