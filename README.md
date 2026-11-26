@@ -12,6 +12,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [why](skills/why/SKILL.md) | Learn why the code is the way it is, from its commits, pull requests, and issues |
 | [teach](skills/teach/SKILL.md) | Understand a piece of work, with what it is, how it works, and why it is built that way |
 | [blast-radius](skills/blast-radius/SKILL.md) | Find what a change can break outside its diff, and prove the fact that makes it safe |
+| [review](skills/review/SKILL.md) | Get a review of a change before you merge it. The agent lists each problem with its file and line, and does not change files |
 | [wayfinder](skills/wayfinder/SKILL.md) | Plan a task that is too large for one session, as a map of decisions in issues. Make one decision in each session |
 | [zstack-mode](skills/zstack-mode/SKILL.md) | Fix a bug, build a feature, or do large work with a playbook. The agent puts the steps in a todo list and ends with a check |
 | [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
@@ -35,6 +36,9 @@ zstack also has one rule, [writing](rules/writing.md). The agent obeys it in eac
 Cursor loads the rule in each chat. Claude Code and Codex get the rule from a hook when a session starts.
 
 zstack also has a hook that stops dangerous git commands in all three tools. It stops a push to `main` or `master`, a force-push without `--force-with-lease`, and `git clean` with `-x`. When there are uncommitted changes, it also stops `git reset --hard`, `git clean -f`, `git checkout --`, and `git restore`. The agent gets the reason, and it can try a safe way.
+
+zstack also has one subagent, [reviewer](agents/reviewer.md). In Cursor and Claude Code, `review` gives the review to this subagent. The subagent reads the change with a fresh context and does not change files.
+Codex plugins cannot include a subagent. In Codex, `review` runs without it.
 
 ## Install
 
@@ -163,6 +167,10 @@ Extend the guide when there is a new workflow to explain.
 
 Add a rule at `rules/<name>.md` only for an instruction that applies to each reply. The agent reads each rule in each session. Keep each rule short.
 Set `alwaysApply: true` in its frontmatter for Cursor. For Claude Code and Codex, add a command that prints the rule to the `SessionStart` hook in `hooks/session-start.json`.
+
+Add a subagent at `agents/<name>.md` only for work that needs its own context, tools, or model.
+Put its instructions in a skill. In the subagent file, tell the subagent to read that skill first.
+Codex plugins cannot include subagents, so Codex users get only the skill. The checks fail when a subagent does not name a skill that exists.
 
 Do not change the version in a pull request. After each merge, CI raises the minor version in both `plugin.json` files.
 

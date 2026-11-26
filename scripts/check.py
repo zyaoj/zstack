@@ -19,6 +19,7 @@ KEBAB = re.compile(r"^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$")
 SHARED_FIELDS = ("name", "version", "description")
 ROUTER = "ask-z"
 SKILL_LINK = re.compile(r"\]\(\.\./([^/)]+)/SKILL\.md\)")
+SKILL_PATH = re.compile(r"skills/([^/\s`'\")]+)/SKILL\.md")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 MODEL_TRIGGER = "Use when "
 TYPES = {"string": str, "object": dict, "array": list, "boolean": bool, "number": (int, float)}
@@ -263,6 +264,30 @@ def check_router(root):
     return [f"{rel}: never links skills/{name}/SKILL.md, so the user never hears of it" for name in sorted(skills - linked)]
 
 
+def check_agents(root):
+    """Codex plugins have no subagents, so each agent only tells the subagent to read a skill, and Codex runs that skill."""
+    errors = []
+    for agent in sorted(root.glob("agents/*.md")):
+        rel = f"agents/{agent.name}"
+        text = agent.read_text()
+        match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+        if not match:
+            errors.append(f"{rel}: missing frontmatter")
+            continue
+        fields = load_yaml_mapping(match.group(1), f"{rel} frontmatter", errors)
+        if fields is None:
+            continue
+        if fields.get("name") != agent.stem:
+            errors.append(f"{rel}: frontmatter name {fields.get('name')!r} does not match the file name")
+        if not isinstance(fields.get("description"), str) or not fields["description"].strip():
+            errors.append(f"{rel}: description must be a non-empty string")
+        named = sorted(set(SKILL_PATH.findall(text[match.end():])))
+        if not named:
+            errors.append(f"{rel}: names no skills/<name>/SKILL.md; put its instructions in a skill so Codex gets them too")
+        errors += [f"{rel}: names skills/{name}/SKILL.md, which does not exist" for name in named if not (root / "skills" / name / "SKILL.md").is_file()]
+    return errors
+
+
 def session_start_commands(root, hooks_path, errors):
     hooks = load_json(root, hooks_path, errors) or {}
     events = hooks.get("hooks")
@@ -411,6 +436,7 @@ CHECKS = {
     "user-invoked setting agrees across tools": check_invocation_agrees,
     "model-invoked skills say when they apply": check_model_invoked_triggers,
     "ask-z maps every skill": check_router,
+    "agents follow a skill": check_agents,
     "rules reach every tool": check_rules,
     "links point at files that exist": check_links,
     "no symlinks in the repo": check_no_symlinks,

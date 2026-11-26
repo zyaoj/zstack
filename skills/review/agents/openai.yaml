@@ -1,0 +1,5 @@
+interface:
+  display_name: "Review"
+  short_description: "Review a diff and report what to fix, with file and line"
+policy:
+  allow_implicit_invocation: false
