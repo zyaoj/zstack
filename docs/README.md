@@ -72,5 +72,5 @@ When a chat gets long, or when you move to another tool, ask for a handoff note.
 /handoff
 ```
 
-The agent writes the goal, the state of the work, the next steps, and the open decisions to a note outside the repository.
+The agent writes the goal, the state of the work, the next steps, and the open decisions to a self-contained note outside the repository. A new agent that never saw the chat can understand each line.
 It gives you the path of the note and a prompt that starts the next session from it.

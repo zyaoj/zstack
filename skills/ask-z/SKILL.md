@@ -49,7 +49,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | Remove code comments before a review | [no-comments](../no-comments/SKILL.md) | Fewer comments, and a list of code to rename or reshape |
 | Write or review a doc, a README, or a PR description | [technical-writing](../technical-writing/SKILL.md) | A text in one mode, with steps in ASD-STE100 style |
 | Hear the last reply again, simply | [bro](../bro/SKILL.md) | The same facts in short sentences and common words |
-| Go on with this work in a new session or another tool | [handoff](../handoff/SKILL.md) | A note outside the repo, and one prompt that starts from it |
+| Go on with this work in a new session or another tool | [handoff](../handoff/SKILL.md) | A self-contained note outside the repo, and one prompt that starts from it |
 
 The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes files. The user never needs to type it. Name it when the user asks how to get proof that work is done.
 

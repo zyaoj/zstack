@@ -16,7 +16,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
 | [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
 | [bro](skills/bro/SKILL.md) | Get the last reply again in simple words, when you did not understand it |
-| [handoff](skills/handoff/SKILL.md) | Write a note that lets a new session, in any tool, continue the work |
+| [handoff](skills/handoff/SKILL.md) | Write a self-contained note that lets a new session, in any tool, continue the work |
 | [lingo](skills/lingo/SKILL.md) | Record the project's words in a glossary and its hard decisions as ADRs. Clean up an old glossary with `lingo tidy` |
 | [technical-writing](skills/technical-writing/SKILL.md) | Write or review docs, pull request descriptions, and commit messages that readers understand the first time |
 | [unslop](skills/unslop/SKILL.md) | Remove the marks of AI writing from a text, and keep its meaning |
