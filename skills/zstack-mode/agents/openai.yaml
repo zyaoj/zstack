@@ -1,5 +1,5 @@
 interface:
   display_name: "zstack Mode"
-  short_description: "Work through a bug fix or a feature with a playbook"
+  short_description: "Work through a bug fix, a feature, or large work with a playbook"
 policy:
   allow_implicit_invocation: false

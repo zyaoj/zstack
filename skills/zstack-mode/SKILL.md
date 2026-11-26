@@ -1,6 +1,6 @@
 ---
 name: zstack-mode
-description: Work through a task with a playbook. Pick bug fix or feature, copy its steps into a todo list, and finish with its check.
+description: Work through a task with a playbook. Pick bug fix, feature, or figure it out, copy its steps into a todo list, and finish with its check.
 disable-model-invocation: true
 ---
 
@@ -10,8 +10,9 @@ Pick the playbook that fits the task, and follow its steps in order.
 | --- | --- |
 | Something that should work does not | [bug-fix.md](bug-fix.md) |
 | Something new that does not exist yet | [feature.md](feature.md) |
+| Large work, such as a migration, or a task that neither fits | [figure-it-out.md](figure-it-out.md) |
 
-If the task holds a bug and a feature, fix the bug first. If neither playbook fits, say which one is missing and do the task without one.
+If the task holds a bug and a feature, fix the bug first.
 
 ## Start
 
