@@ -10,6 +10,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [dig](skills/dig/SKILL.md) | Get the facts for a decision from primary sources, in one note that cites each fact |
 | [how](skills/how/SKILL.md) | Learn how a part of the code works, and where a change to it goes |
 | [why](skills/why/SKILL.md) | Learn why the code is the way it is, from its commits, pull requests, and issues |
+| [blast-radius](skills/blast-radius/SKILL.md) | Find what a change can break outside its diff, and prove the fact that makes it safe |
 | [wayfinder](skills/wayfinder/SKILL.md) | Plan a task that is too large for one session, as a map of decisions in issues. Make one decision in each session |
 | [zstack-mode](skills/zstack-mode/SKILL.md) | Fix a bug or build a feature with a playbook. The agent puts the steps in a todo list and ends with a check |
 | [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
