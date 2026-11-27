@@ -17,8 +17,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyyaml
-      - run: python3 scripts/check.py
+      - name: checks, with the version rule on pull requests
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git fetch --depth=1 origin "$GITHUB_BASE_REF"
+            python3 scripts/check.py --base "origin/$GITHUB_BASE_REF"
+          else
+            python3 scripts/check.py
+          fi
       - run: python3 -m unittest discover -s scripts -p "test_*.py" -v
+      - name: the bump after the merge keeps the checks green
+        run: |
+          cp -r . "$RUNNER_TEMP/bumped"
+          python3 scripts/bump.py "$RUNNER_TEMP/bumped"
+          python3 scripts/check.py "$RUNNER_TEMP/bumped"
 
   claude-code:
     runs-on: ubuntu-latest

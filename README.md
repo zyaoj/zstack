@@ -158,6 +158,8 @@ Extend the guide when there is a new workflow to explain.
 Add a rule at `rules/<name>.md` only for an instruction that applies to each reply. The agent reads each rule in each session. Keep each rule short.
 Set `alwaysApply: true` in its frontmatter for Cursor. For Claude Code and Codex, add a command that prints the rule to the `SessionStart` hook in `hooks/session-start.json`.
 
+Do not change the version in a pull request. After each merge, CI raises the minor version in both `plugin.json` files.
+
 Run the checks before you push a change.
 
 ```bash

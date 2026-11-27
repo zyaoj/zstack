@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import bump
 import check
 
 REPO = Path(__file__).resolve().parent.parent
@@ -56,11 +57,16 @@ class CheckTest(unittest.TestCase):
         self.assertIn(old, text, f"fixture text not found in {rel}")
         path.write_text(text.replace(old, new))
 
-    def assert_fails(self, title, expected):
+    def assert_fails(self, title, expected, also=()):
         results = check.run(self.root)
         self.assertTrue(any(expected in error for error in results[title]), f"{title} did not report {expected!r}: {results[title]}")
-        others = {name: errors for name, errors in results.items() if name != title and errors}
+        others = {name: errors for name, errors in results.items() if name != title and name not in also and errors}
         self.assertEqual(others, {}, "a single planted mistake failed other checks too")
+
+    def relink(self, old, new):
+        for page in [self.root / "README.md", *self.root.glob("docs/**/*.md"), *self.root.glob("skills/**/*.md")]:
+            text = page.read_text()
+            page.write_text(text.replace(f"skills/{old}/", f"skills/{new}/").replace(f"../{old}/", f"../{new}/"))
 
     def test_repo_passes(self):
         self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
@@ -71,7 +77,7 @@ class CheckTest(unittest.TestCase):
     def rename_skill(self, old, new):
         (self.root / "skills" / old).rename(self.root / "skills" / new)
         self.sub(self.skill_md(new), rf"^name: {re.escape(old)}$", f"name: {new}")
-        self.replace(self.router_md(), f"](../{old}/SKILL.md)", f"](../{new}/SKILL.md)")
+        self.relink(old, new)
 
     def test_renamed_skill_passes(self):
         self.rename_skill(self.skill, "renamed-skill")
@@ -99,11 +105,11 @@ class CheckTest(unittest.TestCase):
     def test_router_links_missing_skill(self):
         with open(self.root / self.router_md(), "a") as router:
             router.write("\nUse [gone](../gone/SKILL.md) for tests.\n")
-        self.assert_fails("ask-z maps every skill", "links ../gone/SKILL.md, which does not exist")
+        self.assert_fails("links point at files that exist", "skills/ask-z/SKILL.md: links ../gone/SKILL.md, which does not exist")
 
     def test_router_missing(self):
         shutil.rmtree(self.root / "skills" / check.ROUTER)
-        self.assert_fails("ask-z maps every skill", f"missing skills/{check.ROUTER}/SKILL.md")
+        self.assert_fails("ask-z maps every skill", f"missing skills/{check.ROUTER}/SKILL.md", also=("links point at files that exist",))
 
     def test_cursor_name_not_kebab_case(self):
         self.edit_json(".cursor-plugin/plugin.json", lambda m: m.update(name="ZStack"))
@@ -129,7 +135,7 @@ class CheckTest(unittest.TestCase):
 
     def test_skill_folder_renamed(self):
         (self.root / "skills" / self.skill).rename(self.root / "skills" / f"{self.skill}-renamed")
-        self.replace(self.router_md(), f"](../{self.skill}/SKILL.md)", f"](../{self.skill}-renamed/SKILL.md)")
+        self.relink(self.skill, f"{self.skill}-renamed")
         self.assert_fails("skills have a name and a description", "does not match the folder")
 
     def test_skill_missing_description(self):
@@ -213,7 +219,7 @@ class CheckTest(unittest.TestCase):
 
     def test_rule_renamed(self):
         (self.root / "rules/writing.md").rename(self.root / "rules/style.md")
-        self.assert_fails("rules reach every tool", "prints rules/writing.md, which does not exist")
+        self.assert_fails("rules reach every tool", "prints rules/writing.md, which does not exist", also=("links point at files that exist",))
 
     def test_inline_hooks(self):
         hooks = json.loads((self.root / "hooks/session-start.json").read_text())
@@ -223,6 +229,30 @@ class CheckTest(unittest.TestCase):
     def test_hooks_file_missing(self):
         (self.root / "hooks/session-start.json").unlink()
         self.assert_fails("rules reach every tool", "missing hooks/session-start.json")
+
+    def test_link_to_missing_file(self):
+        self.replace("skills/zstack-mode/bug-fix.md", "../prove-it/SKILL.md", "../proveit/SKILL.md")
+        self.assert_fails("links point at files that exist", "links ../proveit/SKILL.md, which does not exist")
+
+    def test_links_in_code_and_placeholders_pass(self):
+        path = self.root / "skills/restate/SKILL.md"
+        path.write_text(path.read_text() + "\n```markdown\n[gone](../gone/SKILL.md)\n```\n\nSee `[gone](gone.md)` and [a link](<link>).\n")
+        self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
+
+    def test_version_left_alone(self):
+        self.assertEqual(check.version_errors({"version": "0.20.0"}, {"version": "0.20.0"}), [])
+
+    def test_version_raised_in_pull_request(self):
+        errors = check.version_errors({"version": "0.21.0"}, {"version": "0.20.0"})
+        self.assertTrue(any("CI raises it after the merge" in error for error in errors), errors)
+
+    def test_bump_raises_minor_in_both_manifests(self):
+        major, minor, _ = json.loads((self.root / ".claude-plugin/plugin.json").read_text())["version"].split(".")
+        new = bump.bump(self.root)
+        self.assertEqual(new, f"{major}.{int(minor) + 1}.0")
+        for rel in bump.MANIFESTS:
+            self.assertEqual(json.loads((self.root / rel).read_text())["version"], new)
+        self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
 
     def test_symlink_in_repo(self):
         os.symlink("../README.md", self.root / "skills/README.md")
