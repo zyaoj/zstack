@@ -52,7 +52,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | Hear the last reply again, simply | [bro](../bro/SKILL.md) | The same facts in short, plain English, then in plain Beijing Mandarin |
 | Go on with this work in a new session or another tool | [handoff](../handoff/SKILL.md) | A self-contained note outside the repo, and one prompt that starts from it |
 
-The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes files. The user never needs to type it. Name it when the user asks how to get proof that work is done.
+The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes files, and [python](../python/SKILL.md) when it writes Python. The user never needs to type either one. Name prove-it when the user asks how to get proof that work is done.
 
 ## Close calls
 
