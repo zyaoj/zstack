@@ -1,12 +1,13 @@
 """Check that zstack installs the same way in Cursor, Claude Code, and Codex.
 
-Run from anywhere: python3 scripts/check.py [repo-root]
+Run from anywhere: python3 scripts/check.py [repo-root] [--base REF]
 """
 
 import json
 import os
 import re
 import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -18,6 +19,7 @@ KEBAB = re.compile(r"^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$")
 SHARED_FIELDS = ("name", "version", "description")
 ROUTER = "ask-z"
 SKILL_LINK = re.compile(r"\]\(\.\./([^/)]+)/SKILL\.md\)")
+LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 MODEL_TRIGGER = "Use when "
 TYPES = {"string": str, "object": dict, "array": list, "boolean": bool, "number": (int, float)}
 
@@ -258,9 +260,7 @@ def check_router(root):
         return [f"missing {rel}"]
     linked = set(SKILL_LINK.findall((root / rel).read_text()))
     skills = {p.parent.name for p in root.glob("skills/*/SKILL.md")} - {ROUTER}
-    errors = [f"{rel}: never links skills/{name}/SKILL.md, so the user never hears of it" for name in sorted(skills - linked)]
-    errors += [f"{rel}: links ../{name}/SKILL.md, which does not exist" for name in sorted(linked - skills - {ROUTER})]
-    return errors
+    return [f"{rel}: never links skills/{name}/SKILL.md, so the user never hears of it" for name in sorted(skills - linked)]
 
 
 def session_start_commands(root, hooks_path, errors):
@@ -300,6 +300,36 @@ def check_rules(root):
         if not (root / rel).is_file():
             errors.append(f"{hooks_path}: the SessionStart hook prints {rel}, which does not exist")
     return errors
+
+
+def check_links(root):
+    """A link to a renamed or deleted file fails here, not in a user's session."""
+    errors = []
+    pages = [root / "README.md", *root.glob("docs/**/*.md"), *root.glob("skills/**/*.md"), *root.glob("rules/*.md")]
+    for page in sorted(p for p in pages if p.is_file() and not p.is_symlink()):
+        text = re.sub(r"```.*?```", "", page.read_text(), flags=re.S)
+        for target in LINK.findall(re.sub(r"`[^`\n]*`", "", text)):
+            if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith(("#", "<")):
+                continue
+            path = target.split("#", 1)[0]
+            if path and not (page.parent / path).exists():
+                errors.append(f"{page.relative_to(root)}: links {target}, which does not exist")
+    return errors
+
+
+def version_errors(manifest, base_manifest):
+    """CI raises the version after each merge, so a pull request leaves it as the base branch has it."""
+    head, base = manifest.get("version"), base_manifest.get("version")
+    if head == base:
+        return []
+    return [f".claude-plugin/plugin.json: version {head!r} differs from the base branch's {base!r}; leave it, because CI raises it after the merge"]
+
+
+def check_version_against(root, base):
+    shown = subprocess.run(["git", "-C", str(root), "show", f"{base}:.claude-plugin/plugin.json"], capture_output=True, text=True)
+    if shown.returncode != 0:
+        return [f"cannot read .claude-plugin/plugin.json at {base}: {shown.stderr.strip()}"]
+    return version_errors(load_json(root, ".claude-plugin/plugin.json", []) or {}, json.loads(shown.stdout))
 
 
 def check_no_symlinks(root):
@@ -374,6 +404,7 @@ CHECKS = {
     "model-invoked skills say when they apply": check_model_invoked_triggers,
     "ask-z maps every skill": check_router,
     "rules reach every tool": check_rules,
+    "links point at files that exist": check_links,
     "no symlinks in the repo": check_no_symlinks,
     "README installs every tool from one path": check_readme_install,
 }
@@ -384,9 +415,18 @@ def run(root):
 
 
 def main():
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent)
+    args = sys.argv[1:]
+    base = None
+    if "--base" in args:
+        at = args.index("--base")
+        base = args[at + 1]
+        del args[at : at + 2]
+    root = Path(args[0] if args else Path(__file__).resolve().parent.parent)
+    results = run(root)
+    if base:
+        results["the version stays as the base branch has it"] = check_version_against(root, base)
     failed = 0
-    for title, errors in run(root).items():
+    for title, errors in results.items():
         print(f"{'FAIL' if errors else 'ok  '} {title}")
         for error in errors:
             print(f"     {error}")
