@@ -10,6 +10,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [dig](skills/dig/SKILL.md) | Get the facts for a decision from primary sources, in one note that cites each fact |
 | [how](skills/how/SKILL.md) | Learn how a part of the code works, and where a change to it goes |
 | [why](skills/why/SKILL.md) | Learn why the code is the way it is, from its commits, pull requests, and issues |
+| [teach](skills/teach/SKILL.md) | Understand a piece of work, with what it is, how it works, and why it is built that way |
 | [blast-radius](skills/blast-radius/SKILL.md) | Find what a change can break outside its diff, and prove the fact that makes it safe |
 | [wayfinder](skills/wayfinder/SKILL.md) | Plan a task that is too large for one session, as a map of decisions in issues. Make one decision in each session |
 | [zstack-mode](skills/zstack-mode/SKILL.md) | Fix a bug, build a feature, or do large work with a playbook. The agent puts the steps in a todo list and ends with a check |
@@ -24,10 +25,11 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [no-comments](skills/no-comments/SKILL.md) | Delete the code comments that the code can replace, and find the code that needs a clearer name or shape |
 | [prove-it](skills/prove-it/SKILL.md) | Make the agent run a check and show its output before it says that a task is done |
 | [python](skills/python/SKILL.md) | Make the agent use uv, Ruff, pytest, and a type checker when it writes Python |
+| [pr](skills/pr/SKILL.md) | Make the agent write pull request descriptions that a reviewer reads in a minute |
 | [lesson](skills/lesson/SKILL.md) | Stop a mistake that you corrected two times. The agent proposes a check, a rule, or a skill, and makes the change only after you say yes |
 | [ask-z](skills/ask-z/SKILL.md) | Find the skill for your situation, and get a prompt to send |
 
-You start each skill by name. The agent starts `prove-it` when a task changes files, and `python` when it writes Python. You do not type their names. The links above open the full instructions for each skill.
+You start each skill by name. The agent starts `prove-it` when a task changes files, `python` when it writes Python, and `pr` when it writes a pull request description. You do not type their names. The links above open the full instructions for each skill.
 
 zstack also has one rule, [writing](rules/writing.md). The agent obeys it in each reply. It writes short sentences and plain words, with no em dashes.
 Cursor loads the rule in each chat. Claude Code and Codex get the rule from a hook when a session starts.

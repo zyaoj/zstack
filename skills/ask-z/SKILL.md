@@ -40,6 +40,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | Get the facts a decision waits on | [dig](../dig/SKILL.md) | One note that cites a source for each claim |
 | Learn how a part of the code works before they change it | [how](../how/SKILL.md) | An explanation with file and line citations, and where each kind of change goes |
 | Learn why the code is shaped the way it is | [why](../why/SKILL.md) | A cited read of the commits, PRs, and issues behind it |
+| Understand a piece of work, both how and why | [teach](../teach/SKILL.md) | One plain explanation, built from how and why, at their pace |
 | Check what a change could break outside its diff | [blast-radius](../blast-radius/SKILL.md) | The fact it is safe because of, with its proof, and the real risks |
 | Settle a word or record a hard decision, with no plan to grill | [lingo](../lingo/SKILL.md) | A glossary entry or an ADR |
 | Clean up an old glossary | [lingo](../lingo/SKILL.md), as `lingo tidy` | One table of fixes, applied after one yes |
@@ -53,7 +54,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | Hear the last reply again, simply | [bro](../bro/SKILL.md) | The same facts in short, plain English, then in plain Beijing Mandarin |
 | Go on with this work in a new session or another tool | [handoff](../handoff/SKILL.md) | A self-contained note outside the repo, and one prompt that starts from it |
 
-The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes files, and [python](../python/SKILL.md) when it writes Python. The user never needs to type either one. Name prove-it when the user asks how to get proof that work is done.
+The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes files, [python](../python/SKILL.md) when it writes Python, and [pr](../pr/SKILL.md) when it writes a pull request description. The user never needs to type them. Name prove-it when the user asks how to get proof that work is done.
 
 ## Close calls
 
@@ -67,6 +68,7 @@ The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes 
 - unslop edits prose. no-comments edits the comments in code. The writing rule already shapes each reply, so unslop is for text that exists.
 - The alignment skills stop at an agreed plan. zstack-mode goes on to do the work, and its feature playbook starts with restate or grill-with-docs.
 - how explains what the code does now. why explains how it got that way, from the record. dig finds facts outside the code.
+- teach runs how and why for the user, and turns what they find into one plain explanation.
 - prove-it checks that a change does what it should. blast-radius checks what else the change could break.
 - technical-writing shapes a whole doc and runs unslop on it. unslop alone only removes the marks of AI writing.
 - bro says the last reply again, simply. ketchup reports what changed. handoff writes a note for a new session.
