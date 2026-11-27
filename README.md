@@ -10,7 +10,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [dig](skills/dig/SKILL.md) | Get the facts for a decision from primary sources, in one note that cites each fact |
 | [how](skills/how/SKILL.md) | Learn how a part of the code works, and where a change to it goes |
 | [why](skills/why/SKILL.md) | Learn why the code is the way it is, from its commits, pull requests, and issues |
-| [teach](skills/teach/SKILL.md) | Understand a piece of work, with what it is, how it works, and why it is built that way |
+| [teach](skills/teach/SKILL.md) | Learn a piece of work step by step, from its fundamentals up, with a diagram that grows at each step |
 | [blast-radius](skills/blast-radius/SKILL.md) | Find what a change can break outside its diff, and prove the fact that makes it safe |
 | [review](skills/review/SKILL.md) | Get a review of a change before you merge it. The agent lists each problem with its file and line, and does not change files |
 | [wayfinder](skills/wayfinder/SKILL.md) | Plan a task that is too large for one session, as a map of decisions in issues. Make one decision in each session |

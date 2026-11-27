@@ -40,7 +40,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | Get the facts a decision waits on | [dig](../dig/SKILL.md) | One note that cites a source for each claim |
 | Learn how a part of the code works before they change it | [how](../how/SKILL.md) | An explanation with file and line citations, and where each kind of change goes |
 | Learn why the code is shaped the way it is | [why](../why/SKILL.md) | A cited read of the commits, PRs, and issues behind it |
-| Understand a piece of work, both how and why | [teach](../teach/SKILL.md) | One plain explanation, built from how and why, at their pace |
+| Understand a piece of work, both how and why | [teach](../teach/SKILL.md) | A step-by-step lesson from the fundamentals up, with a diagram that grows at each step |
 | Check what a change could break outside its diff | [blast-radius](../blast-radius/SKILL.md) | The fact it is safe because of, with its proof, and the real risks |
 | Get a review of a change before it merges | [review](../review/SKILL.md) | A verdict, and a table of findings with the file and line of each |
 | Settle a word or record a hard decision, with no plan to grill | [lingo](../lingo/SKILL.md) | A glossary entry or an ADR |
@@ -70,7 +70,7 @@ The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes 
 - unslop edits prose. no-comments edits the comments in code. The writing rule already shapes each reply, so unslop is for text that exists.
 - The alignment skills stop at an agreed plan. zstack-mode goes on to do the work, and its feature playbook starts with restate or grill-with-docs.
 - how explains what the code does now. why explains how it got that way, from the record. dig finds facts outside the code.
-- teach runs how and why for the user, and turns what they find into one plain explanation.
+- teach runs how and why for the user, and turns what they find into a lesson, one step and one diagram at a time.
 - prove-it checks that a change does what it should. blast-radius checks what else the change could break.
 - review reads the whole diff and reports what to fix, but changes nothing. no-comments and unslop make the edits.
 - technical-writing shapes a whole doc and runs unslop on it. unslop alone only removes the marks of AI writing.
