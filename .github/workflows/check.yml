@@ -53,6 +53,15 @@ jobs:
           sleep 1
           timeout 120 claude -p "Say hi." || true
           python3 scripts/fake_model.py check "$RUNNER_TEMP/requests.log" rules/writing.md
+      - name: the git guardrail stops a push to main
+        env:
+          ANTHROPIC_BASE_URL: http://127.0.0.1:8766
+          ANTHROPIC_API_KEY: fake
+        run: |
+          python3 scripts/fake_model.py serve 8766 "$RUNNER_TEMP/guard.log" "git push origin main" &
+          sleep 1
+          timeout 120 claude -p "Push to main." --dangerously-skip-permissions || true
+          python3 scripts/fake_model.py sent "$RUNNER_TEMP/guard.log" "zstack git-guardrails blocked this command"
 
   codex:
     runs-on: ubuntu-latest
@@ -85,3 +94,11 @@ jobs:
           sleep 1
           timeout 120 codex exec --skip-git-repo-check --dangerously-bypass-hook-trust -c 'openai_base_url="http://127.0.0.1:8765/v1"' "Say hi." || true
           python3 scripts/fake_model.py check "$RUNNER_TEMP/requests.log" rules/writing.md
+      - name: the git guardrail stops a push to main
+        env:
+          CODEX_API_KEY: fake
+        run: |
+          python3 scripts/fake_model.py serve 8766 "$RUNNER_TEMP/guard.log" "git push origin main" &
+          sleep 1
+          timeout 120 codex exec --skip-git-repo-check --dangerously-bypass-hook-trust -c 'openai_base_url="http://127.0.0.1:8766/v1"' "Push to main." || true
+          python3 scripts/fake_model.py sent "$RUNNER_TEMP/guard.log" "zstack git-guardrails blocked this command"

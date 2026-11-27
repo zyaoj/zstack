@@ -283,11 +283,19 @@ def check_rules(root):
     rules = sorted(root.glob("rules/*.md"))
     if manifest is None or not rules and "hooks" not in manifest:
         return errors
-    hooks_path = manifest.get("hooks")
-    if not isinstance(hooks_path, str):
-        errors.append(".claude-plugin/plugin.json: hooks must name a hooks file; Claude Code and Codex read an inline hooks object in different shapes")
+    hooks_paths = manifest.get("hooks")
+    if isinstance(hooks_paths, str):
+        hooks_paths = [hooks_paths]
+    if not isinstance(hooks_paths, list) or not all(isinstance(path, str) for path in hooks_paths):
+        errors.append(".claude-plugin/plugin.json: hooks must name hooks files, as a path or a list of paths; Claude Code and Codex read an inline hooks object in different shapes")
         return errors
-    commands = " ".join(session_start_commands(root, hooks_path.removeprefix("./"), errors))
+    hooks_path = ", ".join(hooks_paths)
+    commands = " ".join(command for path in hooks_paths for command in session_start_commands(root, path.removeprefix("./"), errors))
+    cursor = load_json(root, ".cursor-plugin/plugin.json", []) or {}
+    if isinstance(cursor.get("hooks"), str):
+        cursor_hooks = cursor["hooks"].removeprefix("./")
+        if "${CLAUDE_PLUGIN_ROOT}/rules/" in " ".join(session_start_commands(root, cursor_hooks, errors)):
+            errors.append(f".cursor-plugin/plugin.json: {cursor_hooks} prints a rule, but Cursor loads rules/ itself, so it would get the rule twice")
     for rule in rules:
         rel = f"rules/{rule.name}"
         match = re.match(r"^---\n(.*?)\n---\n", rule.read_text(), re.S)

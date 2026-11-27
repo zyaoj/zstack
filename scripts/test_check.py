@@ -224,7 +224,11 @@ class CheckTest(unittest.TestCase):
     def test_inline_hooks(self):
         hooks = json.loads((self.root / "hooks/session-start.json").read_text())
         self.edit_json(".claude-plugin/plugin.json", lambda m: m.update(hooks=hooks))
-        self.assert_fails("rules reach every tool", "hooks must name a hooks file")
+        self.assert_fails("rules reach every tool", "hooks must name hooks files")
+
+    def test_cursor_hooks_print_rule(self):
+        self.edit_json(".cursor-plugin/plugin.json", lambda m: m.update(hooks="./hooks/session-start.json"))
+        self.assert_fails("rules reach every tool", "Cursor loads rules/ itself")
 
     def test_hooks_file_missing(self):
         (self.root / "hooks/session-start.json").unlink()
