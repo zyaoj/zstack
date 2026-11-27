@@ -44,6 +44,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | Settle a word or record a hard decision, with no plan to grill | [lingo](../lingo/SKILL.md) | A glossary entry or an ADR |
 | Clean up an old glossary | [lingo](../lingo/SKILL.md), as `lingo tidy` | One table of fixes, applied after one yes |
 | See a result as a picture | [napkin](../napkin/SKILL.md) | A table or diagram, or an Excalidraw file |
+| See how something moves between states | [statechart](../statechart/SKILL.md) | A state diagram in their words, with each rule checked |
 | Catch up on this chat | [ketchup](../ketchup/SKILL.md) | A status table and every call that waits on them |
 | Stop a mistake they corrected twice | [lesson](../lesson/SKILL.md) | One proposed fix for each repeated mistake, and a PR for each fix they approve |
 | Clean up a text that reads as if AI wrote it | [unslop](../unslop/SKILL.md) | The same text, plainer, with the same meaning |
@@ -61,6 +62,7 @@ The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes 
 - grill-with-docs settles the words for a change it plans. lingo alone settles a word when no change is being planned.
 - dig finds facts. The grilling skills settle decisions. Give dig the facts first when a decision waits on them.
 - ketchup reports the state of this chat. napkin draws any result.
+- statechart draws only states and the steps between them, through napkin, and checks the rules the flow must keep.
 - ketchup and lesson both read this chat. ketchup reports where the work stands. lesson turns the user's repeated corrections into fixes.
 - unslop edits prose. no-comments edits the comments in code. The writing rule already shapes each reply, so unslop is for text that exists.
 - The alignment skills stop at an agreed plan. zstack-mode goes on to do the work, and its feature playbook starts with restate or grill-with-docs.
