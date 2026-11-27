@@ -42,6 +42,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | Learn why the code is shaped the way it is | [why](../why/SKILL.md) | A cited read of the commits, PRs, and issues behind it |
 | Understand a piece of work, both how and why | [teach](../teach/SKILL.md) | One plain explanation, built from how and why, at their pace |
 | Check what a change could break outside its diff | [blast-radius](../blast-radius/SKILL.md) | The fact it is safe because of, with its proof, and the real risks |
+| Get a review of a change before it merges | [review](../review/SKILL.md) | A verdict, and a table of findings with the file and line of each |
 | Settle a word or record a hard decision, with no plan to grill | [lingo](../lingo/SKILL.md) | A glossary entry or an ADR |
 | Clean up an old glossary | [lingo](../lingo/SKILL.md), as `lingo tidy` | One table of fixes, applied after one yes |
 | See a result as a picture | [napkin](../napkin/SKILL.md) | A table or diagram, or an Excalidraw file |
@@ -70,6 +71,7 @@ The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes 
 - how explains what the code does now. why explains how it got that way, from the record. dig finds facts outside the code.
 - teach runs how and why for the user, and turns what they find into one plain explanation.
 - prove-it checks that a change does what it should. blast-radius checks what else the change could break.
+- review reads the whole diff and reports what to fix, but changes nothing. no-comments and unslop make the edits.
 - technical-writing shapes a whole doc and runs unslop on it. unslop alone only removes the marks of AI writing.
 - bro says the last reply again, simply. ketchup reports what changed. handoff writes a note for a new session.
 

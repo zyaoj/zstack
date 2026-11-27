@@ -52,6 +52,18 @@ The agent names the playbook and puts its steps in a todo list.
 It writes a check that fails because of the bug before it changes the code. It ends when that check passes.
 For a new feature, start `zstack-mode` in the same way. The agent picks the feature playbook. For large work, it writes its own steps and shows them to you first.
 
+## Review before you merge
+
+When the change is ready, ask for a review.
+
+```text
+/review
+```
+
+In Cursor and Claude Code, a reviewer subagent reads the diff with a fresh context. It does not change files.
+The reply starts with a verdict. A table lists each problem with its file and line, with the most severe problem first.
+The review also names the check that proves the change. Fix the problems yourself, or tell the agent to fix them.
+
 ## Stop a repeated mistake
 
 Sometimes you correct the agent two times for the same mistake.

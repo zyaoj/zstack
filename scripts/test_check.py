@@ -22,6 +22,8 @@ class CheckTest(unittest.TestCase):
         self.user_skill = user_only[0] if user_only else None
         model = sorted(p.parent.name for p in (self.root / "skills").glob("*/SKILL.md") if "disable-model-invocation: true" not in p.read_text())
         self.model_skill = model[0] if model else None
+        agents = sorted(p.name for p in (self.root / "agents").glob("*.md"))
+        self.agent = f"agents/{agents[0]}" if agents else None
 
     def need_user_skill(self):
         if self.user_skill is None:
@@ -32,6 +34,11 @@ class CheckTest(unittest.TestCase):
         if self.model_skill is None:
             self.skipTest("needs a model-invoked skill")
         return self.model_skill
+
+    def need_agent(self):
+        if self.agent is None:
+            self.skipTest("needs an agent in agents/")
+        return self.agent
 
     def skill_md(self, skill=None):
         return f"skills/{skill or self.skill}/SKILL.md"
@@ -110,6 +117,23 @@ class CheckTest(unittest.TestCase):
     def test_router_missing(self):
         shutil.rmtree(self.root / "skills" / check.ROUTER)
         self.assert_fails("ask-z maps every skill", f"missing skills/{check.ROUTER}/SKILL.md", also=("links point at files that exist",))
+
+    def test_agent_names_missing_skill(self):
+        self.sub(self.need_agent(), check.SKILL_PATH.pattern, "skills/gone/SKILL.md")
+        self.assert_fails("agents follow a skill", "names skills/gone/SKILL.md, which does not exist")
+
+    def test_agent_names_no_skill(self):
+        path = self.root / self.need_agent()
+        path.write_text(check.SKILL_PATH.sub("the skill file", path.read_text()))
+        self.assert_fails("agents follow a skill", "names no skills/<name>/SKILL.md")
+
+    def test_agent_name_mismatch(self):
+        self.sub(self.need_agent(), r"^name: .*$", "name: renamed-agent")
+        self.assert_fails("agents follow a skill", "does not match the file name")
+
+    def test_agent_missing_description(self):
+        self.sub(self.need_agent(), r"^description:.*\n", "")
+        self.assert_fails("agents follow a skill", "description must be a non-empty string")
 
     def test_cursor_name_not_kebab_case(self):
         self.edit_json(".cursor-plugin/plugin.json", lambda m: m.update(name="ZStack"))

@@ -53,6 +53,8 @@ jobs:
           sleep 1
           timeout 120 claude -p "Say hi." || true
           python3 scripts/fake_model.py check "$RUNNER_TEMP/requests.log" rules/writing.md
+      - name: Claude Code offers the reviewer subagent to the model
+        run: python3 scripts/fake_model.py sent "$RUNNER_TEMP/requests.log" "zstack:reviewer"
       - name: the git guardrail stops a push to main
         env:
           ANTHROPIC_BASE_URL: http://127.0.0.1:8766
