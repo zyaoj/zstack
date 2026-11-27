@@ -31,6 +31,14 @@ jobs:
           cp -r . "$RUNNER_TEMP/bumped"
           python3 scripts/bump.py "$RUNNER_TEMP/bumped"
           python3 scripts/check.py "$RUNNER_TEMP/bumped"
+      - name: setup.sh skips the tools this machine lacks
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME/.cursor/plugins/local"
+          cp -r "$GITHUB_WORKSPACE" "$HOME/.cursor/plugins/local/zstack"
+          sh "$HOME/.cursor/plugins/local/zstack/scripts/setup.sh" --no-pull | tee "$RUNNER_TEMP/setup.txt"
+          grep -q "Claude Code: skipped" "$RUNNER_TEMP/setup.txt"
+          grep -q "Codex: skipped" "$RUNNER_TEMP/setup.txt"
 
   claude-code:
     runs-on: ubuntu-latest
@@ -64,6 +72,15 @@ jobs:
           sleep 1
           timeout 120 claude -p "Push to main." --dangerously-skip-permissions || true
           python3 scripts/fake_model.py sent "$RUNNER_TEMP/guard.log" "zstack git-guardrails blocked this command"
+      - name: setup.sh installs zstack in Claude Code, and a second run updates it
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME/.cursor/plugins/local"
+          cp -r "$GITHUB_WORKSPACE" "$HOME/.cursor/plugins/local/zstack"
+          sh "$HOME/.cursor/plugins/local/zstack/scripts/setup.sh" --no-pull
+          sh "$HOME/.cursor/plugins/local/zstack/scripts/setup.sh" --no-pull | tee "$RUNNER_TEMP/setup.txt"
+          grep -q "Claude Code: updated zstack" "$RUNNER_TEMP/setup.txt"
+          claude plugin list --json | grep -q 'zstack@zyaoj'
 
   codex:
     runs-on: ubuntu-latest
@@ -104,3 +121,13 @@ jobs:
           sleep 1
           timeout 120 codex exec --skip-git-repo-check --dangerously-bypass-hook-trust -c 'openai_base_url="http://127.0.0.1:8766/v1"' "Push to main." || true
           python3 scripts/fake_model.py sent "$RUNNER_TEMP/guard.log" "zstack git-guardrails blocked this command"
+      - name: setup.sh installs zstack in Codex, and a second run reinstalls it
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          export CODEX_HOME="$HOME/.codex"
+          mkdir -p "$HOME/.cursor/plugins/local" "$CODEX_HOME"
+          cp -r "$GITHUB_WORKSPACE" "$HOME/.cursor/plugins/local/zstack"
+          sh "$HOME/.cursor/plugins/local/zstack/scripts/setup.sh" --no-pull
+          sh "$HOME/.cursor/plugins/local/zstack/scripts/setup.sh" --no-pull | tee "$RUNNER_TEMP/setup.txt"
+          grep -q "Codex: installed the current zstack" "$RUNNER_TEMP/setup.txt"
+          codex plugin list --json | grep -q '"zstack@zyaoj"'
