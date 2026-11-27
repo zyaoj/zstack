@@ -15,7 +15,8 @@ Follow the project's own setup first. Use these choices where it has none.
 
 - Give every function and every public API type hints.
 - Write the newest syntax that the project's lowest supported Python allows, as `requires-python` in `pyproject.toml` says. Do not assume a fixed Python version.
-- Run the project's type checker with uv, such as `uv run pyright` or `uv run mypy`, before you call the work done. If the project has none, ask which one to add.
+- Run the project's type checker with uv, such as `uv run mypy`, before you call the work done. If the project has none, add Pyrefly with `uv add --dev pyrefly` and `uv run pyrefly init`, then run `uv run pyrefly check`.
+- Set Pyrefly's `python-version` to the lowest version in `requires-python`. Otherwise it checks against the Python it runs on, and misses syntax that the oldest supported Python lacks.
 - Use dataclasses or pydantic models for structured data. Validate outside input where it enters.
 
 ## Docs and data work
