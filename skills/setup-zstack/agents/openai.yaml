@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup zstack"
+  short_description: "Install or update zstack in Cursor, Claude Code, and Codex"
+policy:
+  allow_implicit_invocation: false

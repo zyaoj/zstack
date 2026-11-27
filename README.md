@@ -29,6 +29,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [pr](skills/pr/SKILL.md) | Make the agent write pull request descriptions that a reviewer reads in a minute |
 | [lesson](skills/lesson/SKILL.md) | Stop a mistake that you corrected two times. The agent proposes a check, a rule, or a skill, and makes the change only after you say yes |
 | [ask-z](skills/ask-z/SKILL.md) | Find the skill for your situation, and get a prompt to send |
+| [setup-zstack](skills/setup-zstack/SKILL.md) | Install or update zstack in Cursor, Claude Code, and Codex on this machine |
 
 You start each skill by name. The agent starts `prove-it` when a task changes files, `python` when it writes Python, and `pr` when it writes a pull request description. You do not type their names. The links above open the full instructions for each skill.
 
@@ -51,25 +52,27 @@ gh repo clone zyaoj/zstack ~/.cursor/plugins/local/zstack
 
 > **Warning:** Do not use a symlink. Cursor does not load a symlink to a folder outside `~/.cursor/plugins/local`.
 
-### Cursor
+Run the setup script. It installs zstack in Claude Code and Codex when they are on this machine, and it checks that each one lists zstack.
 
-1. Open the command palette.
-2. Run **Developer: Reload Window**.
-3. If `restate` is not in the `/` menu, close Cursor and start it again.
+```bash
+sh ~/.cursor/plugins/local/zstack/scripts/setup.sh
+```
 
-### Claude Code
+After the first install, you can also type `setup-zstack` in any of the three tools.
+
+In Cursor, run **Developer: Reload Window** from the command palette. If `restate` is not in the `/` menu, close Cursor and start it again.
+
+<details>
+<summary>Install in Claude Code and Codex by hand</summary>
 
 ```bash
 claude plugin marketplace add ~/.cursor/plugins/local/zstack
 claude plugin install zstack@zyaoj
-```
-
-### Codex
-
-```bash
 codex plugin marketplace add ~/.cursor/plugins/local/zstack
 codex plugin add zstack@zyaoj
 ```
+
+</details>
 
 When Codex starts, it shows **Hooks need review**. Do one of these steps:
 
@@ -99,27 +102,16 @@ The [short guide](docs/README.md) shows how to use them during a task.
 <details>
 <summary>Update zstack</summary>
 
-1. Get the changes.
+1. Run the setup script again, or type `setup-zstack`. It pulls the changes and updates Claude Code and Codex.
 
 	```bash
-	git -C ~/.cursor/plugins/local/zstack pull
+	sh ~/.cursor/plugins/local/zstack/scripts/setup.sh
 	```
 
 2. In Cursor, run **Developer: Reload Window**.
-3. In Claude Code, update the marketplace and the plugin.
+3. When Codex shows **Hooks need review** again, trust the zstack hooks again.
 
-	```bash
-	claude plugin marketplace update zyaoj
-	claude plugin update zstack@zyaoj
-	```
-
-4. In Codex, install the plugin again.
-
-	```bash
-	codex plugin add zstack@zyaoj
-	```
-
-	When Codex shows **Hooks need review** again, trust the zstack hook again.
+To update by hand, run `git -C ~/.cursor/plugins/local/zstack pull`, then `claude plugin marketplace update zyaoj` and `claude plugin update zstack@zyaoj`, then `codex plugin add zstack@zyaoj`.
 
 </details>
 

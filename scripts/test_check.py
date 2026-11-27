@@ -211,8 +211,9 @@ class CheckTest(unittest.TestCase):
     def test_readme_missing_codex_plugin_add_in_install(self):
         path = self.root / "README.md"
         text = path.read_text()
-        self.assertGreater(text.count("codex plugin add zstack@zyaoj\n"), 1, "fixture expects the command in Install and in Update")
-        path.write_text(text.replace("codex plugin add zstack@zyaoj\n", "", 1))
+        self.assertEqual(text.count("codex plugin add zstack@zyaoj\n"), 1, "fixture expects the command once, in Install")
+        elsewhere = "\n## Elsewhere\n\n```bash\ncodex plugin add zstack@zyaoj\n```\n"
+        path.write_text(text.replace("codex plugin add zstack@zyaoj\n", "", 1) + elsewhere)
         self.assert_fails("README installs every tool from one path", "no Codex `codex plugin add zstack@zyaoj`")
 
     def test_codex_policy_deleted(self):

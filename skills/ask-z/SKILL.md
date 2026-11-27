@@ -51,6 +51,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | Stop a mistake they corrected twice | [lesson](../lesson/SKILL.md) | One proposed fix for each repeated mistake, and a PR for each fix they approve |
 | Clean up a text that reads as if AI wrote it | [unslop](../unslop/SKILL.md) | The same text, plainer, with the same meaning |
 | Remove code comments before a review | [no-comments](../no-comments/SKILL.md) | Fewer comments, and a list of code to rename or reshape |
+| Install or update zstack on this machine | [setup-zstack](../setup-zstack/SKILL.md) | zstack current in every tool on the machine, and the two steps left for them |
 | Write or review a doc, a README, or a PR description | [technical-writing](../technical-writing/SKILL.md) | A text in one mode, with steps in ASD-STE100 style |
 | Hear the last reply again, simply | [bro](../bro/SKILL.md) | The same facts in short, plain English, then in plain Beijing Mandarin |
 | Go on with this work in a new session or another tool | [handoff](../handoff/SKILL.md) | A self-contained note outside the repo, and one prompt that starts from it |
