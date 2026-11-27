@@ -1,5 +1,5 @@
 interface:
   display_name: "Teach"
-  short_description: "Explain what a thing is, how it works, and why"
+  short_description: "Learn a piece of work step by step, with a diagram at each step"
 policy:
   allow_implicit_invocation: false
