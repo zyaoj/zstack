@@ -34,6 +34,8 @@ You start each skill by name. The agent starts `prove-it` when a task changes fi
 zstack also has one rule, [writing](rules/writing.md). The agent obeys it in each reply. It writes short sentences and plain words, with no em dashes.
 Cursor loads the rule in each chat. Claude Code and Codex get the rule from a hook when a session starts.
 
+zstack also has a hook that stops dangerous git commands in all three tools. It stops a push to `main` or `master`, a force-push without `--force-with-lease`, and `git clean` with `-x`. When there are uncommitted changes, it also stops `git reset --hard`, `git clean -f`, `git checkout --`, and `git restore`. The agent gets the reason, and it can try a safe way.
+
 ## Install
 
 Clone the repository into the Cursor local plugin folder.
