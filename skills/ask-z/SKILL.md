@@ -36,8 +36,8 @@ When the user cannot tell whether the effort fits one session, start with grill-
 
 | The user wants to | Skill | They end with |
 | --- | --- | --- |
-| Fix a bug, build a feature, or do large work, step by step | [zstack-mode](../zstack-mode/SKILL.md) | The work done, with the playbook's last check passing |
-| Stop a mistake they corrected twice, or cut a repo's agent text to what earns its context | [zstack-mode](../zstack-mode/SKILL.md), harness playbook | One proposed fix for each item, checks in place of prose, a blinded scorecard for the text that stays, and a PR for each approved fix |
+| Fix a bug, build a feature, or do large work, step by step | [z-mode](../z-mode/SKILL.md) | The work done, with the playbook's last check passing |
+| Stop a mistake they corrected twice, or cut a repo's agent text to what earns its context | [z-mode](../z-mode/SKILL.md), harness playbook | One proposed fix for each item, checks in place of prose, a blinded scorecard for the text that stays, and a PR for each approved fix |
 | Get the facts a decision waits on | [dig](../dig/SKILL.md) | One note that cites a source for each claim |
 | Learn how a part of the code works before they change it | [how](../how/SKILL.md) | An explanation with file and line citations, and where each kind of change goes |
 | Learn why the code is shaped the way it is | [why](../why/SKILL.md) | A cited read of the commits, PRs, and issues behind it |
@@ -69,7 +69,7 @@ The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes 
 - ketchup and the harness playbook both read this chat. ketchup reports where the work stands. The harness playbook turns the user's repeated corrections into fixes.
 - The harness playbook improves the agent's own instructions and checks. prove-it proves that one change works, and review reads one diff.
 - unslop edits prose. no-comments edits the comments in code. The writing rule already shapes each reply, so unslop is for text that exists.
-- The alignment skills stop at an agreed plan. zstack-mode goes on to do the work, and its feature playbook starts with restate or grill-with-docs.
+- The alignment skills stop at an agreed plan. z-mode goes on to do the work, and its feature playbook starts with restate or grill-with-docs.
 - how explains what the code does now. why explains how it got that way, from the record. dig finds facts outside the code.
 - teach runs how and why for the user, and turns what they find into a lesson, one step and one diagram at a time.
 - prove-it checks that a change does what it should. blast-radius checks what else the change could break.

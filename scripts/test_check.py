@@ -212,7 +212,7 @@ class CheckTest(unittest.TestCase):
         self.assert_fails("marketplace.json points at a plugin", "must be a JSON object, not str")
 
     def test_marketplace_entry_not_object(self):
-        self.edit_json(".claude-plugin/marketplace.json", lambda m: m.update(plugins=["zstack"]))
+        self.edit_json(".claude-plugin/marketplace.json", lambda m: m.update(plugins=["z"]))
         self.assert_fails("marketplace.json points at a plugin", "plugins[0] must be an object")
 
     def test_frontmatter_list(self):
@@ -238,16 +238,16 @@ class CheckTest(unittest.TestCase):
         self.assert_fails("user-invoked setting agrees across tools", "allow_implicit_invocation must be true or false")
 
     def test_readme_missing_claude_plugin_install(self):
-        self.replace("README.md", "claude plugin install zstack@zyaoj\n", "")
-        self.assert_fails("README installs every tool from one path", "no Claude Code `claude plugin install zstack@zyaoj`")
+        self.replace("README.md", "claude plugin install z@zyaoj\n", "")
+        self.assert_fails("README installs every tool from one path", "no Claude Code `claude plugin install z@zyaoj`")
 
     def test_readme_missing_codex_plugin_add_in_install(self):
         path = self.root / "README.md"
         text = path.read_text()
-        self.assertEqual(text.count("codex plugin add zstack@zyaoj\n"), 1, "fixture expects the command once, in Install")
-        elsewhere = "\n## Elsewhere\n\n```bash\ncodex plugin add zstack@zyaoj\n```\n"
-        path.write_text(text.replace("codex plugin add zstack@zyaoj\n", "", 1) + elsewhere)
-        self.assert_fails("README installs every tool from one path", "no Codex `codex plugin add zstack@zyaoj`")
+        self.assertEqual(text.count("codex plugin add z@zyaoj\n"), 1, "fixture expects the command once, in Install")
+        elsewhere = "\n## Elsewhere\n\n```bash\ncodex plugin add z@zyaoj\n```\n"
+        path.write_text(text.replace("codex plugin add z@zyaoj\n", "", 1) + elsewhere)
+        self.assert_fails("README installs every tool from one path", "no Codex `codex plugin add z@zyaoj`")
 
     def test_codex_policy_deleted(self):
         (self.root / "skills" / self.need_user_skill() / "agents/openai.yaml").unlink()
@@ -293,7 +293,7 @@ class CheckTest(unittest.TestCase):
         self.assert_fails("rules reach every tool", "hooks/session-start.json: missing")
 
     def test_link_to_missing_file(self):
-        self.replace("skills/zstack-mode/bug-fix.md", "../prove-it/SKILL.md", "../proveit/SKILL.md")
+        self.replace("skills/z-mode/bug-fix.md", "../prove-it/SKILL.md", "../proveit/SKILL.md")
         self.assert_fails("links point at files that exist", "links ../proveit/SKILL.md, which does not exist")
 
     def test_links_in_code_and_placeholders_pass(self):

@@ -1,5 +1,5 @@
 ---
-name: zstack-mode
+name: z-mode
 description: Work through a task with a playbook. Pick bug fix, feature, figure it out, or harness, copy its steps into a todo list, and finish with its check. Harness turns repeated corrections and a repo's agent text into checks, and keeps only the text a blinded test shows helps.
 disable-model-invocation: true
 ---

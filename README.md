@@ -14,7 +14,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [blast-radius](skills/blast-radius/SKILL.md) | Find what a change can break outside its diff, and prove the fact that makes it safe |
 | [review](skills/review/SKILL.md) | Get a review of a change before you merge it. The agent lists each problem with its file and line, and does not change files |
 | [wayfinder](skills/wayfinder/SKILL.md) | Plan a task that is too large for one session, as a map of decisions in issues. Make one decision in each session |
-| [zstack-mode](skills/zstack-mode/SKILL.md) | Fix a bug, build a feature, or do large work with a playbook. The agent puts the steps in a todo list and ends with a check. The harness playbook stops a mistake that you corrected two times. It changes agent instructions into checks, and keeps only the text that helps in a blind test |
+| [z-mode](skills/z-mode/SKILL.md) | Fix a bug, build a feature, or do large work with a playbook. The agent puts the steps in a todo list and ends with a check. The harness playbook stops a mistake that you corrected two times. It changes agent instructions into checks, and keeps only the text that helps in a blind test |
 | [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
 | [statechart](skills/statechart/SKILL.md) | See how something moves between states as a diagram, and check the rules it must keep |
 | [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
@@ -66,9 +66,9 @@ In Cursor, run **Developer: Reload Window** from the command palette. If `restat
 
 ```bash
 claude plugin marketplace add ~/.cursor/plugins/local/zstack
-claude plugin install zstack@zyaoj
+claude plugin install z@zyaoj
 codex plugin marketplace add ~/.cursor/plugins/local/zstack
-codex plugin add zstack@zyaoj
+codex plugin add z@zyaoj
 ```
 
 </details>
@@ -87,9 +87,10 @@ Start a new session. Type the skill name and a task.
 | Tool | Type |
 | --- | --- |
 | Cursor | `/restate add a dark mode toggle to my blog` |
-| Claude Code | `/zstack:restate add a dark mode toggle to my blog` |
-| Codex | `$zstack:restate add a dark mode toggle to my blog` |
+| Claude Code | `/z:restate add a dark mode toggle to my blog` |
+| Codex | `$z:restate add a dark mode toggle to my blog` |
 
+Claude Code and Codex put the plugin name `z` before each skill name. Cursor does not.
 The agent gives the goal and the smallest change. It waits for you to tell it to start work.
 To use another skill, replace `restate` with its name from the skill table above.
 If you do not know which skill to use, type `ask-z` and your situation.
@@ -110,7 +111,9 @@ The [short guide](docs/README.md) shows how to use them during a task.
 2. In Cursor, run **Developer: Reload Window**.
 3. When Codex shows **Hooks need review** again, trust the zstack hooks again.
 
-To update by hand, run `git -C ~/.cursor/plugins/local/zstack pull`, then `claude plugin marketplace update zyaoj` and `claude plugin update zstack@zyaoj`, then `codex plugin add zstack@zyaoj`.
+The plugin had the name `zstack` before it had the name `z`. If you have the old `zstack@zyaoj` plugin, the setup script removes it from Claude Code and Codex.
+To update by hand, run `git -C ~/.cursor/plugins/local/zstack pull`, then `claude plugin marketplace update zyaoj` and `claude plugin update z@zyaoj`, then `codex plugin add z@zyaoj`.
+If you update by hand and have the old plugin, first run `claude plugin uninstall zstack@zyaoj` and `codex plugin remove zstack@zyaoj`. Then use `claude plugin install z@zyaoj` in place of `claude plugin update z@zyaoj`.
 
 </details>
 
@@ -122,14 +125,14 @@ To update by hand, run `git -C ~/.cursor/plugins/local/zstack pull`, then `claud
 1. Remove zstack from Claude Code.
 
 	```bash
-	claude plugin uninstall zstack@zyaoj
+	claude plugin uninstall z@zyaoj
 	claude plugin marketplace remove zyaoj
 	```
 
 2. Remove zstack from Codex.
 
 	```bash
-	codex plugin remove zstack@zyaoj
+	codex plugin remove z@zyaoj
 	codex plugin marketplace remove zyaoj
 	```
 

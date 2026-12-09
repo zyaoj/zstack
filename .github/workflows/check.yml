@@ -51,7 +51,7 @@ jobs:
       - run: claude --version
       - run: claude plugin validate . --strict
       - run: claude plugin marketplace add "$GITHUB_WORKSPACE"
-      - run: claude plugin install zstack@zyaoj
+      - run: claude plugin install z@zyaoj
       - name: the SessionStart hook sends rules/writing.md to the model
         env:
           ANTHROPIC_BASE_URL: http://127.0.0.1:8765
@@ -61,8 +61,10 @@ jobs:
           sleep 1
           timeout 120 claude -p "Say hi." || true
           python3 scripts/fake_model.py check "$RUNNER_TEMP/requests.log" rules/writing.md
-      - name: Claude Code offers the reviewer subagent to the model
-        run: python3 scripts/fake_model.py sent "$RUNNER_TEMP/requests.log" "zstack:reviewer"
+      - name: Claude Code offers the reviewer subagent and the skills to the model with the z prefix
+        run: |
+          python3 scripts/fake_model.py sent "$RUNNER_TEMP/requests.log" "z:reviewer"
+          python3 scripts/fake_model.py sent "$RUNNER_TEMP/requests.log" "z:prove-it"
       - name: the git guardrail stops a push to main
         env:
           ANTHROPIC_BASE_URL: http://127.0.0.1:8766
@@ -80,7 +82,23 @@ jobs:
           sh "$HOME/.cursor/plugins/local/zstack/scripts/setup.sh" --no-pull
           sh "$HOME/.cursor/plugins/local/zstack/scripts/setup.sh" --no-pull | tee "$RUNNER_TEMP/setup.txt"
           grep -q "Claude Code: updated zstack" "$RUNNER_TEMP/setup.txt"
-          claude plugin list --json | grep -q 'zstack@zyaoj'
+          claude plugin list --json | grep -q '"z@zyaoj"'
+      - name: setup.sh replaces an install from before the rename to z
+        run: |
+          export HOME="$RUNNER_TEMP/old-home"
+          dir="$HOME/.cursor/plugins/local/zstack"
+          mkdir -p "$(dirname "$dir")"
+          cp -r "$GITHUB_WORKSPACE" "$dir"
+          sed -i 's/"name": "z"/"name": "zstack"/' "$dir/.claude-plugin/plugin.json" "$dir/.claude-plugin/marketplace.json" "$dir/.cursor-plugin/plugin.json"
+          claude plugin marketplace add "$dir"
+          claude plugin install zstack@zyaoj
+          claude plugin list --json | grep -q '"zstack@zyaoj"'
+          rm -rf "$dir" && cp -r "$GITHUB_WORKSPACE" "$dir"
+          sh "$dir/scripts/setup.sh" --no-pull | tee "$RUNNER_TEMP/setup.txt"
+          grep -q "Claude Code: removed the old zstack@zyaoj" "$RUNNER_TEMP/setup.txt"
+          claude plugin list --json | tee "$RUNNER_TEMP/plugins.json"
+          grep -q '"z@zyaoj"' "$RUNNER_TEMP/plugins.json"
+          if grep -qs 'zstack@zyaoj' "$RUNNER_TEMP/plugins.json" "$HOME/.claude/plugins/installed_plugins.json"; then exit 1; fi
 
   codex:
     runs-on: ubuntu-latest
@@ -95,14 +113,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/codex-home"
           echo "CODEX_HOME=$RUNNER_TEMP/codex-home" >> "$GITHUB_ENV"
       - run: codex plugin marketplace add "$GITHUB_WORKSPACE"
-      - run: codex plugin add zstack@zyaoj
+      - run: codex plugin add z@zyaoj
       - run: codex plugin list --json | tee plugins.json
       - name: zstack is installed and enabled
         run: |
-          python3 -c "import json; p = {x['pluginId']: x for x in json.load(open('plugins.json'))['installed']}['zstack@zyaoj']; assert p['enabled'], p"
+          python3 -c "import json; p = {x['pluginId']: x for x in json.load(open('plugins.json'))['installed']}['z@zyaoj']; assert p['enabled'], p"
       - name: the installed copy holds every file under skills/
         run: |
-          installed=$(echo "$CODEX_HOME"/plugins/cache/zyaoj/zstack/*)
+          installed=$(echo "$CODEX_HOME"/plugins/cache/zyaoj/z/*)
           test -d "$installed/skills"
           diff <(cd skills && find . -type f | sort) <(cd "$installed/skills" && find . -type f | sort)
       - name: the SessionStart hook sends rules/writing.md to the model
@@ -113,6 +131,8 @@ jobs:
           sleep 1
           timeout 120 codex exec --skip-git-repo-check --dangerously-bypass-hook-trust -c 'openai_base_url="http://127.0.0.1:8765/v1"' "Say hi." || true
           python3 scripts/fake_model.py check "$RUNNER_TEMP/requests.log" rules/writing.md
+      - name: Codex offers the skills to the model with the z prefix
+        run: python3 scripts/fake_model.py sent "$RUNNER_TEMP/requests.log" "z:prove-it"
       - name: the git guardrail stops a push to main
         env:
           CODEX_API_KEY: fake
@@ -130,4 +150,22 @@ jobs:
           sh "$HOME/.cursor/plugins/local/zstack/scripts/setup.sh" --no-pull
           sh "$HOME/.cursor/plugins/local/zstack/scripts/setup.sh" --no-pull | tee "$RUNNER_TEMP/setup.txt"
           grep -q "Codex: installed the current zstack" "$RUNNER_TEMP/setup.txt"
+          codex plugin list --json | grep -q '"z@zyaoj"'
+      - name: setup.sh replaces an install from before the rename to z
+        run: |
+          export HOME="$RUNNER_TEMP/old-home"
+          export CODEX_HOME="$HOME/.codex"
+          dir="$HOME/.cursor/plugins/local/zstack"
+          mkdir -p "$(dirname "$dir")" "$CODEX_HOME"
+          cp -r "$GITHUB_WORKSPACE" "$dir"
+          sed -i 's/"name": "z"/"name": "zstack"/' "$dir/.claude-plugin/plugin.json" "$dir/.claude-plugin/marketplace.json" "$dir/.cursor-plugin/plugin.json"
+          codex plugin marketplace add "$dir"
+          codex plugin add zstack@zyaoj
           codex plugin list --json | grep -q '"zstack@zyaoj"'
+          rm -rf "$dir" && cp -r "$GITHUB_WORKSPACE" "$dir"
+          sh "$dir/scripts/setup.sh" --no-pull | tee "$RUNNER_TEMP/setup.txt"
+          grep -q "Codex: removed the old zstack@zyaoj" "$RUNNER_TEMP/setup.txt"
+          codex plugin list --json | tee "$RUNNER_TEMP/plugins.json"
+          grep -q '"z@zyaoj"' "$RUNNER_TEMP/plugins.json"
+          if grep -qs 'zstack@zyaoj' "$RUNNER_TEMP/plugins.json" "$CODEX_HOME/config.toml"; then exit 1; fi
+          test ! -e "$CODEX_HOME/plugins/cache/zyaoj/zstack"

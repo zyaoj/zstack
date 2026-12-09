@@ -6,7 +6,7 @@
 	"description": "Zhiyuan's own plugins.",
 	"plugins": [
 		{
-			"name": "zstack",
+			"name": "z",
 			"source": "./",
 			"description": "Zhiyuan's code factory. Skills, rules, and agents, added one idea at a time."
 		}

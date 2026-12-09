@@ -1,5 +1,5 @@
 interface:
-  display_name: "zstack Mode"
+  display_name: "z Mode"
   short_description: "Work through a bug fix, a feature, large work, or the agent harness with a playbook"
 policy:
   allow_implicit_invocation: false
