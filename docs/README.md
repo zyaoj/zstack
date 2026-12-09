@@ -67,14 +67,15 @@ The review also names the check that proves the change. Fix the problems yoursel
 ## Stop a repeated mistake
 
 Sometimes you correct the agent two times for the same mistake.
-For example, it uses fixed color values in place of the theme colors. At the end of the session, start `lesson`.
+For example, it uses fixed color values in place of the theme colors. At the end of the session, start the harness playbook.
 
 ```text
-/lesson
+/zstack-mode stop the mistakes I corrected two times
 ```
 
 The agent names each mistake that you corrected two times. It proposes one fix for each mistake, such as a lint rule that stops fixed colors.
 It changes nothing until you say yes. Then it opens one pull request for each fix.
+To cut all the agent instructions in a repository, type `/zstack-mode audit the agent text in this repo`. The agent changes rules into checks. Then it tests the remaining text in a blind test.
 
 ## Return to the task
 

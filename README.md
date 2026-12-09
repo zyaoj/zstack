@@ -14,7 +14,7 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [blast-radius](skills/blast-radius/SKILL.md) | Find what a change can break outside its diff, and prove the fact that makes it safe |
 | [review](skills/review/SKILL.md) | Get a review of a change before you merge it. The agent lists each problem with its file and line, and does not change files |
 | [wayfinder](skills/wayfinder/SKILL.md) | Plan a task that is too large for one session, as a map of decisions in issues. Make one decision in each session |
-| [zstack-mode](skills/zstack-mode/SKILL.md) | Fix a bug, build a feature, or do large work with a playbook. The agent puts the steps in a todo list and ends with a check |
+| [zstack-mode](skills/zstack-mode/SKILL.md) | Fix a bug, build a feature, or do large work with a playbook. The agent puts the steps in a todo list and ends with a check. The harness playbook stops a mistake that you corrected two times. It changes agent instructions into checks, and keeps only the text that helps in a blind test |
 | [napkin](skills/napkin/SKILL.md) | See a result as a table or diagram |
 | [statechart](skills/statechart/SKILL.md) | See how something moves between states as a diagram, and check the rules it must keep |
 | [ketchup](skills/ketchup/SKILL.md) | Catch up on a chat and see what needs your decision |
@@ -27,7 +27,6 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [prove-it](skills/prove-it/SKILL.md) | Make the agent run a check and show its output before it says that a task is done |
 | [python](skills/python/SKILL.md) | Make the agent use uv, Ruff, pytest, and a type checker when it writes Python |
 | [pr](skills/pr/SKILL.md) | Make the agent write pull request descriptions that a reviewer reads in a minute |
-| [lesson](skills/lesson/SKILL.md) | Stop a mistake that you corrected two times. The agent proposes a check, a rule, or a skill, and makes the change only after you say yes |
 | [ask-z](skills/ask-z/SKILL.md) | Find the skill for your situation, and get a prompt to send |
 | [setup-zstack](skills/setup-zstack/SKILL.md) | Install or update zstack in Cursor, Claude Code, and Codex on this machine |
 
