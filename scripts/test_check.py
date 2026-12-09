@@ -90,17 +90,48 @@ class CheckTest(unittest.TestCase):
         self.rename_skill(self.skill, "renamed-skill")
         self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
 
+    def add_skill(self, name, readme_row=True):
+        shutil.copytree(self.root / "skills" / self.skill, self.root / "skills" / name)
+        self.sub(self.skill_md(name), rf"^name: {re.escape(self.skill)}$", f"name: {name}")
+        if readme_row:
+            self.sub("README.md", r"^(\| Skill \| Use it to \|\n\| --- \| --- \|\n)", rf"\1| [{name}](skills/{name}/SKILL.md) | Test |\n")
+
     def test_added_skill_passes(self):
-        shutil.copytree(self.root / "skills" / self.skill, self.root / "skills/added-skill")
-        self.sub(self.skill_md("added-skill"), rf"^name: {re.escape(self.skill)}$", "name: added-skill")
+        self.add_skill("added-skill")
         with open(self.root / self.router_md(), "a") as router:
             router.write("\nUse [added-skill](../added-skill/SKILL.md) for tests.\n")
         self.assertEqual({name: errors for name, errors in check.run(self.root).items() if errors}, {})
 
     def test_skill_missing_from_router(self):
-        shutil.copytree(self.root / "skills" / self.skill, self.root / "skills/added-skill")
-        self.sub(self.skill_md("added-skill"), rf"^name: {re.escape(self.skill)}$", "name: added-skill")
+        self.add_skill("added-skill")
         self.assert_fails("ask-z maps every skill", "never links skills/added-skill/SKILL.md")
+
+    def test_skill_missing_from_readme(self):
+        self.add_skill("added-skill", readme_row=False)
+        with open(self.root / self.router_md(), "a") as router:
+            router.write("\nUse [added-skill](../added-skill/SKILL.md) for tests.\n")
+        self.assert_fails("README lists every skill", "no row that links skills/added-skill/SKILL.md")
+
+    def test_long_dash_in_skill(self):
+        path = self.root / self.skill_md()
+        path.write_text(path.read_text() + "\nKeep it short \u2014 always.\n")
+        self.assert_fails("prose has no long dashes", f"{self.skill_md()}:")
+
+    def test_en_dash_in_codex_metadata(self):
+        path = self.root / "skills" / self.need_user_skill() / "agents/openai.yaml"
+        path.write_text(path.read_text().replace('short_description: "', 'short_description: "\u2013 ', 1))
+        self.assert_fails("prose has no long dashes", "openai.yaml:")
+
+    def test_long_rule(self):
+        path = self.root / "rules/writing.md"
+        path.write_text(path.read_text() + "- Write plainly.\n" * 100)
+        self.assert_fails("rules stay short", "rules/writing.md:")
+
+    def test_user_skill_without_flags_hears_both_fixes(self):
+        skill = self.need_user_skill()
+        self.replace(self.skill_md(skill), "disable-model-invocation: true\n", "")
+        (self.root / "skills" / skill / "agents/openai.yaml").unlink()
+        self.assert_fails("model-invoked skills say when they apply", "set disable-model-invocation: true")
 
     def test_router_names_skill_without_link(self):
         path = self.root / self.router_md()
