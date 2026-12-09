@@ -153,12 +153,3 @@ pip install pyyaml
 python3 scripts/check.py
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
-
-The checks cannot judge these points.
-
-- Decide who starts a skill. When the agent starts it, its description must say exactly when it applies.
-- Keep the full instructions in `SKILL.md`. In the README and in [ask-z](skills/ask-z/SKILL.md), write one short line on when to use the skill.
-- Inside a skill, name actions, not tools. Name a tool only for a limit that the agent cannot see, such as what a tool can show.
-- Write the README and the guide with the [technical-writing](skills/technical-writing/SKILL.md) skill. Extend the guide when there is a new workflow to explain.
-- Add a rule only for an instruction that applies to each reply.
-- Add a subagent only for work that needs its own context, tools, or model.

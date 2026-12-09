@@ -1,3 +1,4 @@
+import ast
 import json
 import os
 import re
@@ -67,6 +68,7 @@ class CheckTest(unittest.TestCase):
     def assert_fails(self, title, expected, also=()):
         results = check.run(self.root)
         self.assertTrue(any(expected in error for error in results[title]), f"{title} did not report {expected!r}: {results[title]}")
+        self.assertEqual([error for error in results[title] if "; " not in error], [], "an error names no fix")
         others = {name: errors for name, errors in results.items() if name != title and name not in also and errors}
         self.assertEqual(others, {}, "a single planted mistake failed other checks too")
 
@@ -147,7 +149,7 @@ class CheckTest(unittest.TestCase):
 
     def test_router_missing(self):
         shutil.rmtree(self.root / "skills" / check.ROUTER)
-        self.assert_fails("ask-z maps every skill", f"missing skills/{check.ROUTER}/SKILL.md", also=("links point at files that exist",))
+        self.assert_fails("ask-z maps every skill", f"skills/{check.ROUTER}/SKILL.md: missing", also=("links point at files that exist",))
 
     def test_agent_names_missing_skill(self):
         self.sub(self.need_agent(), check.SKILL_PATH.pattern, "skills/gone/SKILL.md")
@@ -288,7 +290,7 @@ class CheckTest(unittest.TestCase):
 
     def test_hooks_file_missing(self):
         (self.root / "hooks/session-start.json").unlink()
-        self.assert_fails("rules reach every tool", "missing hooks/session-start.json")
+        self.assert_fails("rules reach every tool", "hooks/session-start.json: missing")
 
     def test_link_to_missing_file(self):
         self.replace("skills/zstack-mode/bug-fix.md", "../prove-it/SKILL.md", "../proveit/SKILL.md")
@@ -333,6 +335,49 @@ class CheckTest(unittest.TestCase):
     def test_readme_missing_claude_install(self):
         self.replace("README.md", "claude plugin marketplace add ~/.cursor/plugins/local/zstack\n", "")
         self.assert_fails("README installs every tool from one path", "no Claude Code marketplace add")
+
+
+def is_fail(node):
+    return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "fail"
+
+
+def error_items(node):
+    if isinstance(node, ast.IfExp):
+        return error_items(node.body) + error_items(node.orelse)
+    if isinstance(node, ast.List):
+        return node.elts
+    if isinstance(node, ast.ListComp):
+        return [node.elt]
+    return []
+
+
+class ErrorShapeTest(unittest.TestCase):
+    """Each check error goes through fail(where, problem, fix), so no error leaves the reader without a fix."""
+
+    def test_every_error_names_a_fix(self):
+        tree = ast.parse(Path(check.__file__).read_text())
+        bare = []
+        for function in (n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)):
+            for node in ast.walk(function):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "append" and getattr(node.func.value, "id", None) == "errors":
+                    items = node.args
+                elif isinstance(node, ast.AugAssign) and getattr(node.target, "id", None) == "errors":
+                    items = error_items(node.value)
+                elif isinstance(node, ast.Return) and function.name.startswith("check_") or isinstance(node, ast.Return) and function.name.endswith("_errors"):
+                    items = error_items(node.value)
+                else:
+                    continue
+                bare += [f"check.py:{item.lineno}" for item in items if not is_fail(item)]
+        self.assertEqual(bare, [], "build each error with fail(where, problem, fix)")
+
+    def test_every_fail_has_a_fix(self):
+        tree = ast.parse(Path(check.__file__).read_text())
+        empty = [
+            f"check.py:{node.lineno}"
+            for node in ast.walk(tree)
+            if is_fail(node) and (len(node.args) != 3 or isinstance(node.args[2], ast.Constant) and not str(node.args[2].value).strip())
+        ]
+        self.assertEqual(empty, [], "give each fail() a fix as its third argument")
 
 
 if __name__ == "__main__":
