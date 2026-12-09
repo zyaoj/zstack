@@ -22,6 +22,9 @@ SKILL_LINK = re.compile(r"\]\(\.\./([^/)]+)/SKILL\.md\)")
 SKILL_PATH = re.compile(r"skills/([^/\s`'\")]+)/SKILL\.md")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 MODEL_TRIGGER = "Use when "
+LONG_DASH = re.compile("[\u2013\u2014]")
+PROSE = ("README.md", "docs/**/*.md", "skills/**/*.md", "skills/**/*.yaml", "rules/*.md", "agents/*.md", "hooks/*.json", ".claude-plugin/*.json", ".cursor-plugin/*.json")
+RULE_BYTES = 1024
 TYPES = {"string": str, "object": dict, "array": list, "boolean": bool, "number": (int, float)}
 
 
@@ -250,7 +253,40 @@ def check_model_invoked_triggers(root):
         if metadata is None or metadata.get("policy", {}).get("allow_implicit_invocation", True) is False:
             continue
         if not fields["description"].startswith(MODEL_TRIGGER):
-            errors.append(f"skills/{skill.name}: the agent starts this skill itself, so its description must start with {MODEL_TRIGGER!r} and say when it applies")
+            errors.append(
+                f"skills/{skill.name}: the agent starts this skill itself, so its description must start with {MODEL_TRIGGER!r} and say when it applies."
+                " For a skill that only the user starts, set disable-model-invocation: true in SKILL.md and policy.allow_implicit_invocation: false in agents/openai.yaml"
+            )
+    return errors
+
+
+def check_readme_table(root):
+    """The README skill table is where a user finds each skill."""
+    readme = root / "README.md"
+    if not readme.is_file():
+        return []
+    rows = set(re.findall(r"^\| \[[^\]]+\]\(skills/([^/)]+)/SKILL\.md\) \|", readme.read_text(), re.M))
+    skills = {p.parent.name for p in root.glob("skills/*/SKILL.md")}
+    return [f"README.md: the skill table has no row that links skills/{name}/SKILL.md; add one that says what the user can do with it" for name in sorted(skills - rows)]
+
+
+def check_long_dashes(root):
+    errors = []
+    pages = {page for pattern in PROSE for page in root.glob(pattern) if page.is_file() and not page.is_symlink()}
+    for page in sorted(pages):
+        for number, line in enumerate(page.read_text().splitlines(), 1):
+            if LONG_DASH.search(line):
+                errors.append(f"{page.relative_to(root)}:{number}: long dash; rewrite the sentence with a period, a comma, or a conjunction")
+    return errors
+
+
+def check_rule_size(root):
+    """Each tool loads every rule in every session, so a rule pays for its size in each chat."""
+    errors = []
+    for rule in sorted(root.glob("rules/*.md")):
+        size = len(rule.read_bytes())
+        if size > RULE_BYTES:
+            errors.append(f"rules/{rule.name}: {size} bytes, over {RULE_BYTES}; keep a rule short, and move the rest to a skill")
     return errors
 
 
@@ -261,7 +297,7 @@ def check_router(root):
         return [f"missing {rel}"]
     linked = set(SKILL_LINK.findall((root / rel).read_text()))
     skills = {p.parent.name for p in root.glob("skills/*/SKILL.md")} - {ROUTER}
-    return [f"{rel}: never links skills/{name}/SKILL.md, so the user never hears of it" for name in sorted(skills - linked)]
+    return [f"{rel}: never links skills/{name}/SKILL.md, so the user never hears of it; add a link that says when to use it" for name in sorted(skills - linked)]
 
 
 def check_agents(root):
@@ -435,9 +471,12 @@ CHECKS = {
     "skills have a name and a description": check_skills,
     "user-invoked setting agrees across tools": check_invocation_agrees,
     "model-invoked skills say when they apply": check_model_invoked_triggers,
+    "README lists every skill": check_readme_table,
     "ask-z maps every skill": check_router,
     "agents follow a skill": check_agents,
     "rules reach every tool": check_rules,
+    "rules stay short": check_rule_size,
+    "prose has no long dashes": check_long_dashes,
     "links point at files that exist": check_links,
     "no symlinks in the repo": check_no_symlinks,
     "README installs every tool from one path": check_readme_install,

@@ -146,30 +146,19 @@ To update by hand, run `git -C ~/.cursor/plugins/local/zstack pull`, then `claud
 
 ## Contribute
 
-Add a skill at `skills/<name>/SKILL.md`, with a matching `name` and a `description` in its frontmatter.
-For a skill that only the user starts, set `disable-model-invocation: true`.
-Also set `policy.allow_implicit_invocation: false` in `skills/<name>/agents/openai.yaml`.
-For a skill that the agent starts, do not set these values. Its description must start with `Use when` and tell exactly when the skill applies.
-
-Add a row to the skill table above. Keep full instructions in `SKILL.md`.
-Write the README and the guide with the [technical-writing](skills/technical-writing/SKILL.md) skill.
-Add a link to the new skill in [ask-z](skills/ask-z/SKILL.md). Write when to use the skill. The checks fail when `ask-z` does not link a skill.
-Inside a skill, name actions, not tools. Name a tool only for a limit that the agent cannot see, such as what a tool can show.
-Extend the guide when there is a new workflow to explain.
-
-Add a rule at `rules/<name>.md` only for an instruction that applies to each reply. The agent reads each rule in each session. Keep each rule short.
-Set `alwaysApply: true` in its frontmatter for Cursor. For Claude Code and Codex, add a command that prints the rule to the `SessionStart` hook in `hooks/session-start.json`.
-
-Add a subagent at `agents/<name>.md` only for work that needs its own context, tools, or model.
-Put its instructions in a skill. In the subagent file, tell the subagent to read that skill first.
-Codex plugins cannot include subagents, so Codex users get only the skill. The checks fail when a subagent does not name a skill that exists.
-
-Do not change the version in a pull request. After each merge, CI raises the minor version in both `plugin.json` files.
-
-Run the checks before you push a change.
+Run the checks before you push a change. Each failure tells you what to fix.
 
 ```bash
 pip install pyyaml
 python3 scripts/check.py
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
+
+The checks cannot judge these points.
+
+- Decide who starts a skill. When the agent starts it, its description must say exactly when it applies.
+- Keep the full instructions in `SKILL.md`. In the README and in [ask-z](skills/ask-z/SKILL.md), write one short line on when to use the skill.
+- Inside a skill, name actions, not tools. Name a tool only for a limit that the agent cannot see, such as what a tool can show.
+- Write the README and the guide with the [technical-writing](skills/technical-writing/SKILL.md) skill. Extend the guide when there is a new workflow to explain.
+- Add a rule only for an instruction that applies to each reply.
+- Add a subagent only for work that needs its own context, tools, or model.
