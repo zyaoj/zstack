@@ -39,21 +39,44 @@ else
 	say "Cursor: cloned zstack into $dir."
 fi
 
+plugin=z@zyaoj
+old_plugin=zstack@zyaoj
+claude_home="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+codex_home="${CODEX_HOME:-$HOME/.codex}"
+
+# A plugin that the marketplace no longer lists can drop out of `plugin list`, so also look on disk.
+claude_has() {
+	claude plugin list --json 2>/dev/null | grep -q "\"$1\"" ||
+		grep -qs "\"$1\"" "$claude_home/plugins/installed_plugins.json"
+}
+codex_has() {
+	codex plugin list --json 2>/dev/null | grep -q "\"$1\"" ||
+		[ -d "$codex_home/plugins/cache/${1#*@}/${1%@*}" ]
+}
+
 if command -v claude >/dev/null 2>&1; then
+	if claude_has "$old_plugin"; then
+		claude plugin uninstall "$old_plugin"
+		say "Claude Code: removed the old $old_plugin. Type /z:<skill> from now on."
+	fi
 	if claude plugin marketplace list 2>/dev/null | grep -q zyaoj; then
 		claude plugin marketplace update zyaoj
 	else
 		claude plugin marketplace add "$dir"
 	fi
-	if claude plugin list --json 2>/dev/null | grep -q 'zstack@zyaoj'; then
-		claude plugin update zstack@zyaoj
+	if claude_has "$plugin"; then
+		claude plugin update "$plugin"
 		action=updated
 	else
-		claude plugin install zstack@zyaoj
+		claude plugin install "$plugin"
 		action=installed
 	fi
-	if ! claude plugin list --json | grep -q 'zstack@zyaoj'; then
-		say "Claude Code: zstack is not in claude plugin list after the $action step."
+	if ! claude_has "$plugin"; then
+		say "Claude Code: $plugin is not in claude plugin list after the $action step."
+		exit 1
+	fi
+	if claude_has "$old_plugin"; then
+		say "Claude Code: the old $old_plugin is still installed."
 		exit 1
 	fi
 	say "Claude Code: $action zstack."
@@ -62,10 +85,18 @@ else
 fi
 
 if command -v codex >/dev/null 2>&1; then
+	if codex_has "$old_plugin"; then
+		codex plugin remove "$old_plugin"
+		say "Codex: removed the old $old_plugin. Type \$z:<skill> from now on."
+	fi
 	codex plugin marketplace add "$dir"
-	codex plugin add zstack@zyaoj
-	if ! codex plugin list --json | grep -q '"zstack@zyaoj"'; then
-		say "Codex: zstack is not in codex plugin list after the install."
+	codex plugin add "$plugin"
+	if ! codex plugin list --json | grep -q "\"$plugin\""; then
+		say "Codex: $plugin is not in codex plugin list after the install."
+		exit 1
+	fi
+	if codex_has "$old_plugin"; then
+		say "Codex: the old $old_plugin is still installed."
 		exit 1
 	fi
 	say "Codex: installed the current zstack. Start Codex, and trust the zstack hooks on the Hooks need review screen."

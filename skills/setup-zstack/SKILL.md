@@ -11,3 +11,4 @@ Run the setup script, and show its output.
 - If the script fails, show the command that failed and its output, and stop. Do not try other install commands in its place.
 
 Then say which tools the script set up and which it skipped. Name the two steps that it cannot do. In Cursor, run **Developer: Reload Window**. In Codex, trust the zstack hooks on the **Hooks need review** screen.
+If the script removed the old `zstack@zyaoj` plugin, say that skill names now start with `/z:` in Claude Code and `$z:` in Codex.

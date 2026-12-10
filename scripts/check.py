@@ -437,7 +437,7 @@ def install_section(markdown):
 def plugin_selector(root):
     claude = load_json(root, ".claude-plugin/plugin.json", []) or {}
     market = load_json(root, ".claude-plugin/marketplace.json", []) or {}
-    return f"{claude.get('name', 'zstack')}@{market.get('name', 'zyaoj')}"
+    return f"{claude.get('name', 'z')}@{market.get('name', 'zyaoj')}"
 
 
 def check_readme_install(root):
