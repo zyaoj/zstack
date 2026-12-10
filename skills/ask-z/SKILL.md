@@ -37,6 +37,7 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | The user wants to | Skill | They end with |
 | --- | --- | --- |
 | Fix a bug, build a feature, or do large work, step by step | [zstack-mode](../zstack-mode/SKILL.md) | The work done, with the playbook's last check passing |
+| Stop a mistake they corrected twice, or cut a repo's agent text to what earns its context | [zstack-mode](../zstack-mode/SKILL.md), harness playbook | One proposed fix for each item, checks in place of prose, a blinded scorecard for the text that stays, and a PR for each approved fix |
 | Get the facts a decision waits on | [dig](../dig/SKILL.md) | One note that cites a source for each claim |
 | Learn how a part of the code works before they change it | [how](../how/SKILL.md) | An explanation with file and line citations, and where each kind of change goes |
 | Learn why the code is shaped the way it is | [why](../why/SKILL.md) | A cited read of the commits, PRs, and issues behind it |
@@ -48,7 +49,6 @@ When the user cannot tell whether the effort fits one session, start with grill-
 | See a result as a picture | [napkin](../napkin/SKILL.md) | A table or diagram, or an Excalidraw file |
 | See how something moves between states | [statechart](../statechart/SKILL.md) | A state diagram in their words, with each rule checked |
 | Catch up on this chat | [ketchup](../ketchup/SKILL.md) | A status table and every call that waits on them |
-| Stop a mistake they corrected twice | [lesson](../lesson/SKILL.md) | One proposed fix for each repeated mistake, and a PR for each fix they approve |
 | Clean up a text that reads as if AI wrote it | [unslop](../unslop/SKILL.md) | The same text, plainer, with the same meaning |
 | Remove code comments before a review | [no-comments](../no-comments/SKILL.md) | Fewer comments, and a list of code to rename or reshape |
 | Install or update zstack on this machine | [setup-zstack](../setup-zstack/SKILL.md) | zstack current in every tool on the machine, and the two steps left for them |
@@ -66,7 +66,8 @@ The agent starts [prove-it](../prove-it/SKILL.md) by itself when a task changes 
 - dig finds facts. The grilling skills settle decisions. Give dig the facts first when a decision waits on them.
 - ketchup reports the state of this chat. napkin draws any result.
 - statechart draws only states and the steps between them, through napkin, and checks the rules the flow must keep.
-- ketchup and lesson both read this chat. ketchup reports where the work stands. lesson turns the user's repeated corrections into fixes.
+- ketchup and the harness playbook both read this chat. ketchup reports where the work stands. The harness playbook turns the user's repeated corrections into fixes.
+- The harness playbook improves the agent's own instructions and checks. prove-it proves that one change works, and review reads one diff.
 - unslop edits prose. no-comments edits the comments in code. The writing rule already shapes each reply, so unslop is for text that exists.
 - The alignment skills stop at an agreed plan. zstack-mode goes on to do the work, and its feature playbook starts with restate or grill-with-docs.
 - how explains what the code does now. why explains how it got that way, from the record. dig finds facts outside the code.
