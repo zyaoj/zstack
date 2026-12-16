@@ -1,6 +1,6 @@
 ---
 name: setup-zstack
-description: Install or update zstack in Cursor, Claude Code, and Codex on this machine, and check that each tool lists it.
+description: Install or update zstack in Cursor, Claude Code, Codex, and pi on this machine, and check that each tool lists it.
 disable-model-invocation: true
 ---
 

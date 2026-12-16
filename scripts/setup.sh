@@ -104,4 +104,15 @@ else
 	say "Codex: skipped, because the codex command is not on this machine."
 fi
 
+if command -v pi >/dev/null 2>&1; then
+	pi install "$dir"
+	if ! pi list 2>/dev/null | grep -q "$dir"; then
+		say "pi: $dir is not in pi list after the install."
+		exit 1
+	fi
+	say "pi: installed zstack. Type /skill:<name> to start a skill. In an open pi session, type /reload."
+else
+	say "pi: skipped, because the pi command is not on this machine."
+fi
+
 say "Cursor: run Developer: Reload Window to load the changes."
