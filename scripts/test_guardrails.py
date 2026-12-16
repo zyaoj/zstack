@@ -67,6 +67,34 @@ class GuardrailsTest(unittest.TestCase):
     def test_clean_with_ignored_files_blocked(self):
         self.assert_blocked("git clean -fdx", "deletes ignored files")
 
+    def branch_with_commit(self, name):
+        for args in (["checkout", "-q", "-b", name], ["commit", "-q", "--allow-empty", "-m", "only here"], ["checkout", "-q", "work"]):
+            subprocess.run(["git", *args], cwd=self.repo, env=GIT_ENV, check=True)
+
+    def test_delete_of_branch_with_unsaved_commits_blocked(self):
+        self.branch_with_commit("cursor/idea")
+        for command in ("git branch -D cursor/idea", "git branch -D other cursor/idea", "git branch --delete --force cursor/idea"):
+            self.assert_blocked(command, "holds commits that are on no other branch and no remote")
+
+    def test_delete_of_merged_branch_allowed(self):
+        self.branch_with_commit("cursor/idea")
+        self.assert_allowed("git branch -d cursor/idea")
+        subprocess.run(["git", "merge", "-q", "cursor/idea"], cwd=self.repo, env=GIT_ENV, check=True)
+        self.assert_allowed("git branch -D cursor/idea")
+
+    def test_delete_of_pushed_branch_allowed(self):
+        self.branch_with_commit("cursor/idea")
+        with tempfile.TemporaryDirectory() as remote:
+            subprocess.run(["git", "init", "-q", "--bare", remote], check=True)
+            for args in (["remote", "add", "origin", remote], ["push", "-q", "origin", "cursor/idea"]):
+                subprocess.run(["git", *args], cwd=self.repo, env=GIT_ENV, check=True)
+            self.assert_allowed("git branch -D cursor/idea")
+
+    def test_delete_of_another_branch_allowed(self):
+        self.branch_with_commit("cursor/idea")
+        subprocess.run(["git", "branch", "cursor/idea-copy", "work"], cwd=self.repo, env=GIT_ENV, check=True)
+        self.assert_allowed("git branch -D cursor/idea-copy")
+
     def test_cursor_payload_blocked(self):
         result = self.run_hook(None, {"command": "git push origin main", "cwd": str(self.repo)})
         self.assertEqual(result.returncode, 2)
