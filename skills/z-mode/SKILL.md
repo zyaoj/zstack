@@ -24,4 +24,6 @@ If the task holds a bug and a feature, fix the bug first.
 
 - Work through the items in order. Mark an item done only when you have checked its result.
 - If a step does not apply, keep its item and write why.
-- Report as the last step says.
+- Stop and ask before a step that cannot be undone, such as a deploy, a data deletion, or a message to a customer.
+- When the user starts a new task in the same chat, pick the playbook again.
+- Report as the last step says. Give each claim its evidence, or label it as measured, inferred, or a guess.
