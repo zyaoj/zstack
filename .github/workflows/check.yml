@@ -209,6 +209,45 @@ jobs:
           sleep 1
           timeout 120 pi -p "Push to main." --provider anthropic --model sonnet --no-session || true
           python3 scripts/fake_model.py sent "$RUNNER_TEMP/guard.log" "zstack git-guardrails blocked this command"
+      - name: with no extension, pi sends neither the rule nor the block message, so the two steps above can fail
+        env:
+          ANTHROPIC_API_KEY: fake
+        run: |
+          fake() { python3 "$GITHUB_WORKSPACE/scripts/fake_model.py" "$@"; }
+          git init -q "$RUNNER_TEMP/no-remote"
+          cd "$RUNNER_TEMP/no-remote"
+          echo '{"providers": {"anthropic": {"baseUrl": "http://127.0.0.1:8767"}}}' > "$PI_CODING_AGENT_DIR/models.json"
+          fake serve 8767 "$RUNNER_TEMP/control.log" "git push origin main" &
+          sleep 1
+          timeout 120 pi -p "Say hi." --provider anthropic --model sonnet --no-session --no-extensions || true
+          test "$(wc -l < "$RUNNER_TEMP/control.log")" -ge 2 || { echo "pi did not run the command and report back, so this control proves nothing."; exit 1; }
+          echo "This run has no extension. Each 'not sent' line below is the expected result."
+          if fake check "$RUNNER_TEMP/control.log" "$GITHUB_WORKSPACE/rules/writing.md"; then
+            echo "The rule reached the model with no extension, so the rule step proves nothing."
+            exit 1
+          fi
+          if fake sent "$RUNNER_TEMP/control.log" "zstack git-guardrails blocked this command"; then
+            echo "The block message reached the model with no extension, so the guardrail step proves nothing."
+            exit 1
+          fi
+          echo "Neither text reached the model, as this control expects."
+      - name: when the guardrail hook is missing, pi blocks the command and names the missing file
+        env:
+          ANTHROPIC_API_KEY: fake
+        run: |
+          fake() { python3 "$GITHUB_WORKSPACE/scripts/fake_model.py" "$@"; }
+          cp -r "$GITHUB_WORKSPACE" "$RUNNER_TEMP/no-hook"
+          rm "$RUNNER_TEMP/no-hook/hooks/git-guardrails.sh"
+          export PI_CODING_AGENT_DIR="$RUNNER_TEMP/pi-agent-no-hook"
+          mkdir -p "$PI_CODING_AGENT_DIR"
+          pi install "$RUNNER_TEMP/no-hook"
+          echo '{"providers": {"anthropic": {"baseUrl": "http://127.0.0.1:8768"}}}' > "$PI_CODING_AGENT_DIR/models.json"
+          git init -q "$RUNNER_TEMP/no-remote-2"
+          cd "$RUNNER_TEMP/no-remote-2"
+          fake serve 8768 "$RUNNER_TEMP/no-hook.log" "git push origin main" &
+          sleep 1
+          timeout 120 pi -p "Say hi." --provider anthropic --model sonnet --no-session || true
+          fake sent "$RUNNER_TEMP/no-hook.log" "hooks/git-guardrails.sh does not exist."
       - name: setup.sh installs zstack in pi, and a second run keeps one copy
         run: |
           export HOME="$RUNNER_TEMP/home"
