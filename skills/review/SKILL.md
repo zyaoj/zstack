@@ -8,6 +8,8 @@ Review the change, and change nothing. Report what to fix, with the file and lin
 
 Hand the review to the reviewer subagent if the tool has one. Otherwise hand it to one subagent with a fresh context, or review inline if you cannot start one. Give the subagent the scope and this file's path. A fresh reader sees what the author stopped seeing.
 
+If the user asks for a review in herdr, hand it to an agent of another kind in a herdr pane, as [herdr.md](references/herdr.md) says. Read that file first. Never use herdr unless the user asks.
+
 Before you hand off, save the output of `git status` and `git diff`. When the subagent returns, confirm that both are the same. Then check each finding yourself, and drop the ones you cannot confirm.
 
 If another agent handed you this review, do it inline. Start no subagent.

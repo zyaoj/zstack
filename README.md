@@ -38,6 +38,7 @@ Cursor loads the rule in each chat. Claude Code and Codex get the rule from a ho
 zstack also has a hook that stops dangerous git commands in all three tools. It stops a push to `main` or `master`, a force-push without `--force-with-lease`, and `git clean` with `-x`. When there are uncommitted changes, it also stops `git reset --hard`, `git clean -f`, `git checkout --`, and `git restore`. The agent gets the reason, and it can try a safe way.
 
 zstack also has one subagent, [reviewer](agents/reviewer.md). In Cursor and Claude Code, `review` gives the review to this subagent. The subagent reads the change with a fresh context and does not change files.
+Inside [herdr](https://herdr.dev), you can ask for a reader of another kind, such as `review in herdr with codex`. The agent starts that reader in a new pane.
 Codex plugins cannot include a subagent. In Codex, `review` runs without it.
 
 ## Install
