@@ -24,10 +24,10 @@ After each round, update the tree and ask the next round of ready decisions.
 
 ## Facts and decisions
 
-Facts are your job. Look up anything the code, files, or tools can tell you, with a subagent if you have one. Never ask the user for a fact. Ask only the questions that do not wait on a lookup still running.
+Facts are your job. Look up anything the code, files, or tools can tell you. If you use a subagent, start it with a fresh context. Never ask the user for a fact. Finish the lookups before you ask a round, because a fact can change its questions.
 
 Decisions are the user's. Put each one to them, even when your recommendation seems obvious.
 
 ## Done
 
-You are done when no decision is open and nothing is silently assumed. Sum up the plan in a short list and ask the user to confirm it. Start work only after they do.
+You are done when no decision is open, every fact is looked up, and nothing is silently assumed. Sum up the plan in a short list and ask the user to confirm it. Start work only after they do.
