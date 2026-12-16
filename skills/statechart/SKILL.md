@@ -16,7 +16,7 @@ Show how a system moves between states, in the words of the person who reads the
 
 ## Keep it readable
 
-- Aim for 20 arrows or fewer. Merge states that act the same, and leave out detail that the reader does not need.
+- Aim for 20 arrows or fewer. Merge states that act the same, and leave out detail that the reader does not need. Never merge two states that break different rules. Do not leave out a state or an arrow on a path that breaks a rule.
 - Keep each state reachable from the start. Give each state that is not an end state at least one arrow out.
 - When the chart needs parent states, or more states than the tool can draw, as napkin says, draw one flat chart for each parent state and one top chart that joins them.
 
@@ -24,4 +24,4 @@ Show how a system moves between states, in the words of the person who reads the
 
 Show the chart, with its Mermaid text in a `mermaid` code block. Under it, list each rule and say whether the chart keeps it. For a rule that breaks, give the path from the start to the state that breaks it. Say which steps the chart leaves out.
 
-When the chart describes code, check each arrow against the code, and write a test for each path that breaks a rule.
+When the chart describes code, check each arrow against the code, and write a test for each path that breaks a rule. If the test shows no bug, treat the chart as wrong until you find why.
