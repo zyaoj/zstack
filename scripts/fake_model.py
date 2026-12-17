@@ -1,4 +1,4 @@
-"""Stand in for a model API in CI, to see what Claude Code and Codex send to the model.
+"""Stand in for a model API in CI, to see what Claude Code, Codex, and pi send to the model.
 
 python3 scripts/fake_model.py serve PORT LOG [COMMAND]   records each request body in LOG. With COMMAND, the model
     asks once to run COMMAND in the shell, then ends the turn. Without it, every request gets a 400.
@@ -12,15 +12,17 @@ import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+SHELL_TOOLS = ("Bash", "bash")
+
 
 def sse(events):
     return "".join(f"event: {event['type']}\ndata: {json.dumps(event)}\n\n" for event in events)
 
 
-def claude_turn(command):
+def claude_turn(command, tool="Bash"):
     message = {"id": "msg_1", "type": "message", "role": "assistant", "model": "fake", "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1}}
     if command:
-        block, delta, stop = {"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {}}, {"type": "input_json_delta", "partial_json": json.dumps({"command": command})}, "tool_use"
+        block, delta, stop = {"type": "tool_use", "id": "toolu_1", "name": tool, "input": {}}, {"type": "input_json_delta", "partial_json": json.dumps({"command": command})}, "tool_use"
     else:
         block, delta, stop = {"type": "text", "text": ""}, {"type": "text_delta", "text": "Done."}, "end_turn"
     return sse([
@@ -63,9 +65,10 @@ def turn_for(method, path, body, command):
     if path.startswith("/v1/responses"):
         answered = any(item.get("type") == "function_call_output" for item in blocks(request.get("input")))
         return codex_turn(None if answered else command)
-    if path.startswith("/v1/messages") and any(tool.get("name") == "Bash" for tool in request.get("tools") or [] if isinstance(tool, dict)):
+    shell = next((tool["name"] for tool in request.get("tools") or [] if isinstance(tool, dict) and tool.get("name") in SHELL_TOOLS), None)
+    if path.startswith("/v1/messages") and shell:
         answered = any(item.get("type") == "tool_result" for item in blocks(request.get("messages")))
-        return claude_turn(None if answered else command)
+        return claude_turn(None if answered else command, shell)
     return None
 
 

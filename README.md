@@ -1,6 +1,6 @@
 # zstack
 
-Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
+Agent skills for Cursor, Claude Code, Codex, and pi. Each skill does one job.
 
 | Skill | Use it to |
 | --- | --- |
@@ -28,17 +28,17 @@ Agent skills for Cursor, Claude Code, and Codex. Each skill does one job.
 | [python](skills/python/SKILL.md) | Make the agent use uv, Ruff, pytest, and a type checker when it writes Python |
 | [pr](skills/pr/SKILL.md) | Make the agent write pull request descriptions that a reviewer reads in a minute |
 | [ask-z](skills/ask-z/SKILL.md) | Find the skill for your situation, and get a prompt to send |
-| [setup-zstack](skills/setup-zstack/SKILL.md) | Install or update zstack in Cursor, Claude Code, and Codex on this machine |
+| [setup-zstack](skills/setup-zstack/SKILL.md) | Install or update zstack in Cursor, Claude Code, Codex, and pi on this machine |
 
 You start each skill by name. The agent starts `prove-it` when a task changes files, `python` when it writes Python, and `pr` when it writes a pull request description. You do not type their names. The links above open the full instructions for each skill.
 
 zstack also has one rule, [writing](rules/writing.md). The agent obeys it in each reply. It writes short sentences and plain words, with no em dashes.
-Cursor loads the rule in each chat. Claude Code and Codex get the rule from a hook when a session starts.
+Cursor loads the rule in each chat. Claude Code and Codex get the rule from a hook when a session starts. pi gets the rule from the [zstack extension](extensions/zstack.ts).
 
-zstack also has a hook that stops dangerous git commands in all three tools. It stops a push to `main` or `master`, a force-push without `--force-with-lease`, and `git clean` with `-x`. When there are uncommitted changes, it also stops `git reset --hard`, `git clean -f`, `git checkout --`, and `git restore`. The agent gets the reason, and it can try a safe way.
+zstack also has a hook that stops dangerous git commands in all four tools. It stops a push to `main` or `master`, a force-push without `--force-with-lease`, and `git clean` with `-x`. When there are uncommitted changes, it also stops `git reset --hard`, `git clean -f`, `git checkout --`, and `git restore`. The agent gets the reason, and it can try a safe way.
 
 zstack also has one subagent, [reviewer](agents/reviewer.md). In Cursor and Claude Code, `review` gives the review to this subagent. The subagent reads the change with a fresh context and does not change files.
-Codex plugins cannot include a subagent. In Codex, `review` runs without it.
+Codex plugins and pi packages cannot include a subagent. In Codex and pi, `review` runs without it.
 
 ## Install
 
@@ -51,24 +51,25 @@ gh repo clone zyaoj/zstack ~/.cursor/plugins/local/zstack
 
 > **Warning:** Do not use a symlink. Cursor does not load a symlink to a folder outside `~/.cursor/plugins/local`.
 
-Run the setup script. It installs zstack in Claude Code and Codex when they are on this machine, and it checks that each one lists zstack.
+Run the setup script. It installs zstack in Claude Code, Codex, and pi when they are on this machine, and it checks that each one lists zstack.
 
 ```bash
 sh ~/.cursor/plugins/local/zstack/scripts/setup.sh
 ```
 
-After the first install, you can also type `setup-zstack` in any of the three tools.
+After the first install, you can also type `setup-zstack` in any of the four tools.
 
 In Cursor, run **Developer: Reload Window** from the command palette. If `restate` is not in the `/` menu, close Cursor and start it again.
 
 <details>
-<summary>Install in Claude Code and Codex by hand</summary>
+<summary>Install in Claude Code, Codex, and pi by hand</summary>
 
 ```bash
 claude plugin marketplace add ~/.cursor/plugins/local/zstack
 claude plugin install z@zyaoj
 codex plugin marketplace add ~/.cursor/plugins/local/zstack
 codex plugin add z@zyaoj
+pi install ~/.cursor/plugins/local/zstack
 ```
 
 </details>
@@ -88,6 +89,7 @@ Start a new session. Type the skill name and a task.
 | --- | --- |
 | Cursor | `/restate add a dark mode toggle to my blog` |
 | Claude Code | `/z:restate add a dark mode toggle to my blog` |
+| pi | `/skill:restate add a dark mode toggle to my blog` |
 | Codex | `$z:restate add a dark mode toggle to my blog` |
 
 Claude Code and Codex put the plugin name `z` before each skill name. Cursor does not.
@@ -102,7 +104,7 @@ The [short guide](docs/README.md) shows how to use them during a task.
 <details>
 <summary>Update zstack</summary>
 
-1. Run the setup script again, or type `setup-zstack`. It pulls the changes and updates Claude Code and Codex.
+1. Run the setup script again, or type `setup-zstack`. It pulls the changes and updates Claude Code, Codex, and pi.
 
 	```bash
 	sh ~/.cursor/plugins/local/zstack/scripts/setup.sh
@@ -120,7 +122,7 @@ If you update by hand and have the old plugin, first run `claude plugin uninstal
 <details>
 <summary>Uninstall zstack</summary>
 
-> **Warning:** Remove zstack from Claude Code and Codex before you delete the folder. They use the folder as their marketplace.
+> **Warning:** Remove zstack from Claude Code, Codex, and pi before you delete the folder. They load zstack from the folder.
 
 1. Remove zstack from Claude Code.
 
@@ -136,7 +138,13 @@ If you update by hand and have the old plugin, first run `claude plugin uninstal
 	codex plugin marketplace remove zyaoj
 	```
 
-3. Delete the folder. This also removes zstack from Cursor.
+3. Remove zstack from pi.
+
+	```bash
+	pi remove ~/.cursor/plugins/local/zstack
+	```
+
+4. Delete the folder. This also removes zstack from Cursor.
 
 	> **Warning:** This deletes your clone. Push your changes before you delete the folder.
 
